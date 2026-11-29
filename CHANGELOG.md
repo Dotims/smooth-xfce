@@ -1,0 +1,72 @@
+# Changelog
+
+Notable changes, newest first, by the date they landed on `main`.
+
+## 2026-11-29
+
+- Window animations made for each kind of window: apps grow out of their lower part with a small
+  spring, folders unfold from the title bar, terminals switch on and off like an old CRT, and panel
+  popups rise out of the bar ([animations](docs/animations.md)).
+- Screenshot tools really get no animations now; the old empty rule had kept the app animations.
+- snapshot.sh keeps the lock command and Thunar's hidden menubar in `settings.txt`.
+- Docs: architecture, components, animations, development and troubleshooting pages in `docs/`,
+  and this changelog.
+- picom keeps shadow and blur off the Openbar island, where picom 13 left rings of old shadows.
+- A new README demo and screenshots.
+
+## 2026-11-28
+
+- The Spotify cover next to the title and artist in the panel. The slot keeps one width, so the
+  dock never moves; a new track fades in, and pausing shrinks and dims the cover.
+
+## 2026-11-27
+
+- skippy-xd animates at 120 fps; the monitor stays at 119.88 Hz after 165 Hz made it glitch.
+- The dock's window list in the panel's glass with rounded rows. The lock screen unlocks without
+  Enter once it knows the password, and the dots show from the first key.
+- Chrome gets picom's corners and shadow, title bars keep three buttons, Thunar hides its menubar,
+  WhiteSur-Night brings colored folders to small sizes, Alt+Tab shows icons on a glass card, and
+  the lock screen shows the playing track over a darkened background.
+
+## 2026-11-26
+
+- The panel floats above the screen edge with the dock in the middle.
+- Dock icons grow on hover, and windows, the app menu and rofi got their first open and close
+  animations.
+- WhiteSur icons, and fonts that the generic families actually point to.
+- Google Calendar events in the clock popup.
+- A snowy forest wallpaper, with matching lock and login backgrounds.
+- Ghostty is the terminal, with tabs in the title bar.
+- The NVIDIA composition pipeline, so dragged tabs keep up with the mouse.
+- snapshot.sh runs on a machine without the laptop-only files.
+
+## 2026-11-09
+
+- The lock prompt on every monitor xsecurelock covers.
+- The desktop speaks English; the calendar keeps an EN/PL switch.
+- Popups stay pinned above the panel, and quick settings has a per-app volume mixer.
+
+## 2026-10-26
+
+- The docks on all monitors share the running windows.
+
+## 2026-10-20
+
+- xflock4 opens the lock screen, Super+Tab works again, the panel has square ends, and inactive
+  windows are no longer dimmed.
+- A more opaque panel, a bolder track title, and plugins share the bar's background.
+
+## 2026-10-19
+
+- Smooth pinch zoom in Chrome, a screen-off button, and a status button and hidden tray icons that
+  survive login.
+- Support for desktops: Ethernet, several monitors, no touchpad.
+- install.sh starts the Super+Tab daemon.
+
+## 2026-10-18
+
+- The first version: Tokyo Night theme, panel, launcher, calendar, shortcuts, gestures and lock
+  screen, restorable with install.sh.
+- The lock screen's clock and password field, quick settings with the one-image status button,
+  fastfetch and btop, and the README demo.
+- Renamed to Smooth XFCE.

@@ -20,7 +20,9 @@ screen, all in the Tokyo Night palette.
 
 - **Windows**: Qogir GTK theme recolored to the terminal navy, WhiteSur icons (one rounded-square
   style in the dock, colored folders even in list view), matching window frames, picom with
-  blur, shadows, rounded corners and open/close animations. On an NVIDIA desktop the driver's
+  blur, shadows and rounded corners. Each kind of window opens and closes its own way: apps
+  spring up out of their lower part, folders unfold from the title bar, terminals switch on and
+  off like an old CRT and panel popups rise out of the bar. On an NVIDIA desktop the driver's
   composition pipeline is on, so a dragged browser tab keeps up with the mouse.
 - **Panel**: a rounded glass bar floating above the screen edge. The dock sits in the middle with
   the Arch menu button and dot indicators (hovering a running app shows its windows as thumbnails),
@@ -90,6 +92,17 @@ one entry per calendar (`chmod 600`, the address gives read access). Add `"routi
 timetable: its events still show in the day's agenda but get no dots.
 
 After changing something on the desktop, `./snapshot.sh` copies the current look back into `files/`.
+
+## Docs
+
+- [Architecture](docs/architecture.md): the repository layout, what install.sh and snapshot.sh
+  do, what runs in a session and where state lives
+- [Components](docs/components.md): how the panel, quick settings, calendar, lock screen and the
+  rest work inside
+- [Animations](docs/animations.md): every window animation, how to tune them, picom's quirks
+- [Development](docs/development.md): changing the desktop, testing safely, conventions
+- [Troubleshooting](docs/troubleshooting.md): known problems and their fixes
+- [Changelog](CHANGELOG.md)
 
 ## Credits
 

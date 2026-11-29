@@ -1,0 +1,251 @@
+# Components
+
+What each part of the desktop does, which files make it and how it works inside. Paths are
+relative to `files/`. How the parts fit together is in [architecture.md](architecture.md).
+
+- [Panel](#panel)
+- [Now playing](#now-playing)
+- [Status button and quick settings](#status-button-and-quick-settings)
+- [Calendar](#calendar)
+- [Lock screen](#lock-screen)
+- [Launcher and menus](#launcher-and-menus)
+- [Windows and workspaces](#windows-and-workspaces)
+- [Terminal](#terminal)
+- [Files, icons and fonts](#files-icons-and-fonts)
+- [Notifications and on-screen labels](#notifications-and-on-screen-labels)
+- [Cheat sheet](#cheat-sheet)
+- [Touchpad](#touchpad)
+- [Screenshots](#screenshots)
+- [Login and boot](#login-and-boot)
+- [Extras](#extras)
+
+## Panel
+
+Files: `xfconf/xfce4-panel.xml`, `share/panel_monitors.py`, `config/gtk-3.0/gtk.css`,
+`config/xfce4/panel/docklike-2.rc`, `bin/panel-spacer`.
+
+One xfce4-panel bar, 99% of the screen wide, floating 10 px above the bottom edge. From left to
+right: now playing (genmon), the Arch menu button (Whisker menu), the dock (docklike plugin), the
+tray, the status button (genmon) and the clock.
+
+- picom draws the bar's 16 px corners and its shadow, and blurs what is behind it. The glass tint,
+  `rgba(26, 27, 38, 0.82)`, is in gtk.css. Plugins run in their own wrapper windows, so gtk.css
+  gives those the same background.
+- A floating panel reserves no screen space (no strut). xfwm4's `margin_bottom` of 72 px keeps
+  maximized and tiled windows above it, and the popups and `grid-windows` subtract the same margin.
+- The dock marks running apps with dots, grows icons on hover and lists an app's windows with
+  thumbnails when you hover it. Every dock lists the windows of all monitors, so clicking an app
+  that is open on another monitor raises it instead of starting a new one.
+- With `install.sh --panel` on a machine with several monitors, `panel_monitors.py` pins the main
+  panel to the primary monitor and adds a copy with the menu, dock and clock on every other one.
+  `panel-spacer` takes the place of the music slot there, so that dock is centred too.
+
+## Now playing
+
+Files: `bin/now-playing`, `share/now_playing_art.py`.
+
+Spotify's cover, title and artist on the left of the panel. A click plays or pauses; the media keys
+skip tracks.
+
+- genmon runs `now-playing` every 2 s. It reads `playerctl -p spotify metadata` and prints the
+  cover, two lines of Pango markup, the click command and a block of CSS.
+- The slot always has the same width (`SLOT`): an invisible progress bar fills whatever the text
+  leaves free. Without it the dock in the middle would move whenever the title changed or Spotify
+  quit.
+- For a new track `now_playing_art.py` fits the title and artist into 236 px with Pango, using the
+  panel's dpi and hinting, and a detached copy downloads the cover and rounds it, so a slow network
+  never stalls the panel. Both are cached per track.
+- Paused, the cover shrinks to 82% and everything dims to half. A new track fades in and its cover
+  pops in. The CSS animation name changes with the track, so GTK plays it once and not on every
+  refresh.
+
+## Status button and quick settings
+
+Files: `bin/status-icons`, `share/status_bar.py`, `bin/quick-settings`, `share/quick_settings.py`,
+`share/popup.py`, `bin/volume`.
+
+The status button is a single image: Wi-Fi (or a wired icon), Bluetooth while a device is
+connected, volume, and a battery with the level drawn inside it. The icons are Adwaita's filled
+symbolic ones, which stay soft at 16 px, with Qogir as the fallback.
+
+Clicking it opens quick settings:
+
+| Part | Backend |
+| --- | --- |
+| Wi-Fi tile and network list (an Ethernet tile without a Wi-Fi card) | `nmcli` |
+| Bluetooth tile and device list | `bluetoothctl` |
+| Do not disturb | xfconf, `xfce4-notifyd` `/do-not-disturb` |
+| Night light tile and warmth slider | `redshift -P -O <kelvin>`, state in `~/.config/night-shift.json` |
+| Volume slider, output picker, per-app mixer | `pactl` (the mixer refreshes every 1.5 s while it is open) |
+| Brightness slider, only with a backlight | `brightnessctl` |
+| Battery, or the computer name and uptime | upower, `/proc/uptime` |
+| Buttons: settings, lock, screen off, power | `xfce4-settings-manager`, `lock-now`, `xset dpms force off`, `rofi-power` |
+
+Lists slide open under their tile, and the window resizes with them on every frame while its
+bottom edge stays on the panel. `QUICK_SETTINGS_DEMO=1` fills everything with sample values for
+screenshots.
+
+The volume keys run `volume up|down|mute|mic`. It changes the level with pactl, capped at 100%, and
+shows one notification with a bar that updates in place.
+
+## Calendar
+
+Files: `bin/calendar-popup`, `share/calendar_popup.py`, `share/popup.py`.
+
+Clicking the clock opens a month grid that starts on Monday. Polish public holidays are red (Easter
+and the feasts that depend on it are computed) and the next day off sits at the bottom. EN/PL in
+the footer, or the L key, switches the language; the choice is saved in
+`~/.config/desktop-look/calendar.json`.
+
+Google calendars are optional. List them in `~/.config/desktop-look/google-calendars.json`:
+
+```json
+[{"url": "<secret address in iCal format>", "account": "you@gmail.com"},
+ {"url": "<another secret address>", "account": "you@gmail.com", "routine": true}]
+```
+
+- Each feed is fetched every 10 minutes, and again on open when the data is older than 3 minutes.
+  The last good copy stays in `~/.cache/desktop-look/gcal/` (600) for offline starts.
+- Days with events get a dot, the agenda shows today or the day you click, and "coming up" lists
+  the next three events within 60 days. Clicking an event opens that day in Google Calendar,
+  signed in as the calendar's `account`.
+- A `routine` calendar (a timetable) appears only in the day's agenda, so the dots keep meaning
+  something.
+- Without the file, or without `python-icalendar` and `python-recurring-ical-events`, the popup is
+  a plain calendar.
+
+The secret address gives read access to the calendar: keep the file at mode 600 and out of git.
+
+## Lock screen
+
+Files: `bin/lock-now`, `libexec/xsecurelock/saver_glass`, `libexec/xsecurelock/auth_glass`,
+`share/lockscreen.py`, `bin/lock-bg-make`.
+
+[xsecurelock](https://github.com/google/xsecurelock) does the locking: it grabs the input, covers
+every monitor and runs the password check. This project only draws its two screens.
+
+- **Idle screen** (`lockscreen.py saver`): clock, date and the Spotify track on the blurred
+  wallpaper.
+- **Prompt** (`lockscreen.py auth`, started by the first key): the same screen with a pill of dots
+  on every monitor. It reads RandR's monitor list every second, so a monitor that drops out and
+  comes back still gets the prompt. A wrong password shakes the pill, Caps Lock shows a warning,
+  and after 120 s without a key the prompt gives way to the idle screen again.
+- **Password check**: xsecurelock's `authproto_pam`, so PAM decides. After one unlock with Enter
+  the module stores the password's length and an scrypt digest in
+  `~/.local/state/desktop-look/unlock-key` (600). From then on the right password unlocks as soon
+  as it is typed, and a wrong one of the same length is never sent to PAM, so it cannot count
+  towards a faillock lockout.
+- **Safety net**: any Python error, also inside a GTK callback, replaces the module with the stock
+  `auth_x11` prompt, so a bug never leaves the screen locked without a way in.
+- `lock-now` sets `XSECURELOCK_COMPOSITE_OBSCURER=0`: with picom running, the obscurer window
+  flashed its "PLEASE FIX!" text while the lock windows went away.
+- `lock-bg-make` renders `~/.cache/lock-bg.png` from the current wallpaper: blurred, then darkened
+  to a fixed mean brightness, so a dark wallpaper keeps its shapes and a bright one still lets the
+  clock read. Run it again after changing the wallpaper.
+- `lock-saver` is the earlier idle screen (mpv showing the background); `lock-now` no longer uses
+  it.
+
+## Launcher and menus
+
+Files: `config/rofi/config.rasi`, `config/rofi/spotlight.rasi`, `bin/rofi-power`,
+`bin/clipboard-menu`.
+
+`Super+Space` opens rofi in a Spotlight style with tabs for apps, windows, files, a calculator and
+emoji; Tab moves between them. The same theme serves the calculator (`Super+C`, Enter copies the
+result), emoji (`Super+;`), the power menu (`Super+Esc`, which asks before logging out, restarting
+or shutting down) and the clipboard history (`Super+V`, clipmenu).
+
+## Windows and workspaces
+
+Files: `themes/themes.tar.gz` (Qogir-Dark-Night), `config/gtk-3.0/gtk.css`,
+`config/skippy-xd/skippy-xd.rc`, `bin/skippy`, `bin/grid-windows`, `bin/ws`, `share/osd.py`.
+
+- xfwm4 draws the Qogir-Dark-Night frame with minimize, maximize and close only. Its own compositor
+  is off; picom does the blur, shadows, corners and [animations](animations.md).
+- `Alt+Tab` is xfwm4's switcher, restyled in gtk.css as icons on a navy glass card with the window
+  title below. Previews are off: without xfwm4's compositor they were drawings of empty windows.
+- `Super+Tab` opens skippy-xd with every window at once. The `skippy` wrapper strips the screen
+  number from `DISPLAY`, because the client and the daemon find each other through a fifo named
+  after it.
+- `Super+G` runs `grid-windows`, which lays out every visible window of the workspace in an even
+  grid with 10 px gaps. `Super+U`, `I`, `J`, `K` tile a window to a corner and `Super+Left` and
+  `Right` to a half.
+- Three workspaces: Work, Study and Personal. `ws` switches between them or moves a window, and
+  shows the workspace name with `osd.py`.
+
+## Terminal
+
+Files: `config/ghostty/config`, `config/ghostty/tabs.css`, `bin/ghostty-here`,
+`share/ghostty-helper.desktop`, `config/starship.toml`, `config/fastfetch/config.jsonc`,
+`config/btop/btop.conf`.
+
+- Ghostty (`Super+T`) in Tokyo Night with JetBrains Mono Nerd Font 12. Tabs live in the title bar
+  with a + button; `tabs.css` dims inactive tabs and puts the active one on a navy pill. New tabs
+  keep the current folder, new windows start at home.
+- Thunar's "Open Terminal Here" goes through an exo helper to `ghostty-here`, because Ghostty only
+  honors the folder as a `--working-directory` flag.
+- The drop-down terminal (`` Super+` ``) stays xfce4-terminal in the same colors. It slides in by
+  itself in 140 ms.
+- Starship, fastfetch and btop use the same palette.
+
+## Files, icons and fonts
+
+Files: `config/gtk-3.0/gtk.css`, `bin/make-icon-overlay`, `config/fontconfig/fonts.conf`,
+`themes/cursor-index.theme`.
+
+- Thunar is restyled in gtk.css with the terminal colors. Its menubar is hidden and the menu sits
+  in the toolbar.
+- Icons: WhiteSur-Night, an overlay over WhiteSur-dark made by `make-icon-overlay`. WhiteSur-dark
+  draws folders as white outlines below 32 px, so the overlay links its colored scalable folders in
+  at 16 to 24 px (list views, sidebars) and inherits everything else.
+- Cursor: Bibata Modern Ice, 24 px.
+- Fonts: Inter for the interface, JetBrains Mono Nerd Font for monospace. `fonts.conf` puts them
+  first for `sans-serif` and `monospace`, so apps without fonts of their own do not fall back to
+  DejaVu.
+
+## Notifications and on-screen labels
+
+- xfce4-notifyd uses the Night-Glass theme from `themes/themes.tar.gz`. picom gives notifications
+  12 px corners and a short slide in.
+- `share/osd.py "Text" [seconds]` shows a short glass label low in the middle of the screen. `ws`
+  uses it for workspace names and `clipboard-menu` for "Copied".
+
+## Cheat sheet
+
+`Super+/` toggles `share/cheatsheet.py`, a glass sheet with every shortcut and gesture. The list
+is the `SECTIONS` table at the top of the file, so keep it in step with new shortcuts. Any key or
+click closes it.
+
+## Touchpad
+
+Laptops only, from `config/touchegg/touchegg.conf`:
+
+| Gesture | Action |
+| --- | --- |
+| 3 fingers up | all windows (skippy-xd) |
+| 3 fingers down | show the desktop, again to bring the windows back |
+| 4 fingers left or right | next or previous workspace |
+| 4 fingers up | windows from every workspace |
+
+Chrome on X11 ignores touchpad pinch, so `share/pinch-zoom.c` listens for XInput 2.4 pinch events
+and sends fine Ctrl+wheel steps through a uinput device. install.sh builds it with gcc.
+
+## Screenshots
+
+`Print` opens Flameshot, `Shift+Super+S` copies a region with xfce4-screenshooter and `Alt+Print`
+captures the active window. picom keeps shadows, corners, blur, dimming and animations off both
+tools, so their selection overlays show the screen exactly as it is.
+
+## Login and boot
+
+- The LightDM GTK greeter with the blurred wallpaper (`system/lightdm-gtk-greeter.conf`,
+  `system/login-bg.png`).
+- With `--boot`: the `tokyo-night-radek` GRUB theme and Plymouth's `bgrt` splash.
+
+## Extras
+
+- `bin/handy-mono-tray` unpacks the Handy dictation AppImage with a white tray icon. install.sh
+  replaces Handy's own autostart entry with one that runs `AppRun`, because Handy rewrites its
+  entry to a binary that crashes outside it.
+- `Super+A` runs an `airpods` command from [PodPilot](https://github.com/Dotims/podpilot), which
+  this repository does not install.

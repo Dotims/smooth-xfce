@@ -1,0 +1,183 @@
+# Troubleshooting
+
+Problems this desktop has run into, why they happened and what fixed them. Most fixes are already
+in place; the entries explain them and help when something similar comes up.
+
+## Compositor and windows
+
+### A dragged browser tab trails behind the mouse (NVIDIA)
+
+With picom's GL backend and vsync, the NVIDIA driver makes the X server wait on a sync fence every
+frame, so xfwm4 applied Chrome's tab-drag moves 45 to 140 ms late. The fix is the driver's
+composition pipeline on every monitor: `files/system/30-nvidia.conf` for the next login, plus the
+live metamode install.sh sets. A dragged tab then follows in about 10 ms, at the cost of a few
+watts at idle. To undo it, remove the option from the X config and the metamode.
+
+### Stacked shadow rings stay on screen after a shaped window shrinks
+
+picom 13 does not repaint a window's old shadow when only its XShape cut changes; the Openbar
+island left rings of old shadows behind. Its rule turns shadow and blur off. Do the same for any
+other window that changes its shape.
+
+### A window's open animation never plays
+
+The app resizes or moves itself right after it appears (Ghostty does), and that cuts the `open`
+animation off. Open scripts need `suppressions = [ "size", "position" ]`.
+
+### The second half of a multi-step animation is cut off
+
+picom ends an animation after its longest `duration` and ignores delays. Add a variable whose
+duration covers the whole script, like `var-span` in the terminal scripts.
+
+### A rule with `animations = ()` still animates
+
+An empty list adds nothing, and the scripts from earlier rules stay for every trigger. Claim the
+triggers with a script that has no output variables, as described in
+[animations.md](animations.md#how-the-rules-combine).
+
+### A menu or tooltip plays a window's open animation
+
+The rule matches only the class, and an app's menus and tooltips share it. Add a `window_type`
+check to the rule.
+
+### Two compositors, double shadows or flicker
+
+Another autostart entry also starts picom. install.sh hides every autostart entry that runs picom
+except its own `picom.desktop`.
+
+### An app with a GTK header bar gets no picom shadow
+
+Client-side decorated windows (those with `_GTK_FRAME_EXTENTS`) draw their own shadow and corners,
+so picom leaves them alone. Chrome is the exception: its frame only reserves a 4 px edge, so a rule
+gives it picom's corners and shadow back.
+
+### Windows jump in brightness when focus changes
+
+picom cannot animate dimming, so inactive windows are not dimmed at all.
+
+## Panel
+
+### The status button is empty or shows text after login
+
+At login genmon can run before the quick settings daemon has drawn its first image. `status-icons`
+always prints an image, a transparent placeholder until the first real one, because a genmon that
+once got text never switched to the image. It also never starts the daemon: the daemon would
+inherit genmon's pipes and genmon would wait forever.
+
+### Tray icons look old-style or ignore the hidden list
+
+nm-applet and blueman started before the panel's StatusNotifier watcher fall back to legacy tray
+icons, which the tray's hidden list cannot match. `after-tray` waits up to 30 s for the watcher
+before starting them.
+
+### `install.sh --panel` brings the old layout back
+
+xfconfd keeps the panel channel in memory and writes it back over the new file. install.sh quits
+the panel and stops xfconfd before copying the layout.
+
+### The dock moves when the song changes
+
+The now-playing slot has a fixed width, and an invisible progress bar fills what the text leaves
+free. If the dock moves, compare `SLOT` in `bin/now-playing` with the width the text really takes.
+
+### A popup floats above the panel after a list was expanded
+
+GTK skips a move to the position it asked for last, even when the window has moved since.
+`popup.py` places the X window directly and keeps its bottom edge on the panel.
+
+## Shortcuts and apps
+
+### Super+Tab does nothing
+
+skippy-xd's client and daemon meet on a fifo named after `DISPLAY`, and autostart, shortcuts and
+terminals hand out `:0` and `:0.0` differently. Always start it through the `skippy` wrapper, which
+strips the screen number. install.sh also removes xfwm4's own `Super+Tab` binding.
+
+### Super+L does not open this lock screen
+
+`xflock4` runs xfce4-session's `LockCommand`. Check that it points at `lock-now`:
+
+```sh
+xfconf-query -c xfce4-session -p /general/LockCommand
+```
+
+### Thunar's "Open Terminal Here" opens Ghostty in the home folder
+
+Ghostty only honors the folder as `--working-directory`. The exo helper runs `ghostty-here`, which
+passes it.
+
+### Handy crashes at login
+
+Handy rewrites its own autostart entry to a binary that only works inside `AppRun`. install.sh
+turns Handy's autostart off and adds its own entry that runs `AppRun`.
+
+## Lock screen
+
+### The lock screen flashes "PLEASE FIX!" or black
+
+The obscurer window flashed while picom unmapped the lock windows out of order, so `lock-now` sets
+`XSECURELOCK_COMPOSITE_OBSCURER=0`. A black flash on the first key came from mapping the prompt
+before GTK had drawn it; the first frame is now rendered up front and set as the window background.
+
+### The password prompt shows on one monitor only
+
+GTK's monitor list skips an output that reads as disconnected for a moment. The prompt uses
+RandR's list, the one xsecurelock uses, and checks it every second.
+
+### The prompt hangs on "checking"
+
+`authproto_pam` retries a wrong password by itself and asks again in the same process. The module
+treats a new prompt after a sent password as "wrong".
+
+### The lock screen module itself breaks
+
+Any Python error, also inside a GTK callback, replaces the module with xsecurelock's stock
+`auth_x11` prompt, so the screen still unlocks. If even that fails, switch to a text console
+(`Ctrl+Alt+F2`), log in and run `pkill -x xsecurelock`.
+
+## Calendar
+
+### No events in the calendar
+
+Check that `~/.config/desktop-look/google-calendars.json` is valid JSON, that every `url` is the
+calendar's *secret address in iCal format*, and that `python-icalendar` and
+`python-recurring-ical-events` are installed. Offline, the popup shows the last copy from
+`~/.cache/desktop-look/gcal/`.
+
+## Icons and fonts
+
+### Thunar's small folder icons are grey outlines
+
+WhiteSur-dark has no colored folders below 32 px. The icon theme has to be WhiteSur-Night, the
+overlay `make-icon-overlay` builds, not WhiteSur-dark itself.
+
+### Apps fall back to DejaVu
+
+fontconfig preferred Noto, which is not installed. `fonts.conf` puts Inter and JetBrains Mono
+first.
+
+## Repository and testing
+
+### snapshot.sh leaves `files/` half empty
+
+It empties `files/` before copying. A missing source used to stop it halfway; a missing config now
+keeps its last committed copy. If it stops anyway, `git checkout -- files` restores the tree.
+
+### A setting disappears from settings.txt after a snapshot
+
+snapshot.sh writes `settings.txt` from its own property list. Add the property there, not only to
+the file.
+
+### GTK apps crash after a test session
+
+A nested test session that shared `XDG_RUNTIME_DIR` deleted `/run/user/$UID/at-spi/bus_0`, and GTK3
+apps started afterwards crash in the accessibility bridge. Kill `at-spi-bus-launcher` (running apps
+survive) and start the bus again:
+
+```sh
+gdbus call --session --dest org.a11y.Bus --object-path /org/a11y/bus \
+  --method org.a11y.Bus.GetAddress
+```
+
+[development.md](development.md#testing-without-touching-your-session) shows how to keep test
+sessions apart.
