@@ -4,6 +4,8 @@ Notable changes, newest first, by the date they landed on `main`.
 
 ## 2026-11-29
 
+- The clipboard history (`Super+V`) records again after login. clipmenud started before the X
+  session passed it `DISPLAY`, and systemd gave up on it after three seconds.
 - Window animations made for each kind of window: apps grow out of their lower part with a small
   spring, folders unfold from the title bar, terminals switch on and off like an old CRT, and panel
   popups rise out of the bar ([animations](docs/animations.md)).

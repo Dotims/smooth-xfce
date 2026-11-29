@@ -89,7 +89,7 @@ Log out and back in once afterwards so every app picks up the fonts, cursor and 
 | `calendar_popup.py` | autostart, hidden (`calendar-popup --daemon`) | the clock popup; syncs Google calendars every 10 minutes |
 | skippy-xd | autostart (`skippy --start-daemon`) | the `Super+Tab` overview |
 | nm-applet, blueman-applet | autostart through `after-tray` | Wi-Fi password prompts and Bluetooth pairing, hidden in the tray |
-| clipmenud | systemd user service | clipboard history for `Super+V` (300 entries, the clipboard selection only) |
+| clipmenud | systemd user service | clipboard history for `Super+V` (300 entries, the clipboard selection only); at login it retries until the X session passes it `DISPLAY` |
 | touchegg, pinch-zoom | laptops only | touchpad gestures, smooth pinch zoom in Chrome |
 
 Everything else starts on demand from a shortcut or a click: `lock-now`, rofi, `ws`,

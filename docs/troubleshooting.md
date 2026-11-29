@@ -101,6 +101,18 @@ strips the screen number. install.sh also removes xfwm4's own `Super+Tab` bindin
 xfconf-query -c xfce4-session -p /general/LockCommand
 ```
 
+### Super+V shows an empty clipboard history
+
+The user manager starts clipmenud at login, before the X session has passed it `DISPLAY`, and
+clipmenud stops with "The X display is unset". systemd used to give up after five tries in three
+seconds, so nothing was recorded until the next login. The drop-in now retries every second for
+90 s. If it is down anyway:
+
+```sh
+systemctl --user reset-failed clipmenud
+systemctl --user start clipmenud
+```
+
 ### Thunar's "Open Terminal Here" opens Ghostty in the home folder
 
 Ghostty only honors the folder as `--working-directory`. The exo helper runs `ghostty-here`, which
