@@ -56,7 +56,7 @@ dump() { xfconf-query -c "$1" -p "$2" 2>/dev/null; }
   for p in $(xfconf-query -c xfce4-terminal -l); do echo "xfce4-terminal|$p|$(dump xfce4-terminal $p)"; done
   echo "xfce4-panel|/plugins/plugin-1/button-icon|$(dump xfce4-panel /plugins/plugin-1/button-icon)"
   for p in $(xfconf-query -c xfce4-panel -l | grep '^/plugins/plugin-8/'); do echo "xfce4-panel|$p|$(dump xfce4-panel $p)"; done
-  echo "thunar|/last-details-view-zoom-level|$(dump thunar /last-details-view-zoom-level)"
+  for p in /last-menubar-visible /last-details-view-zoom-level; do echo "thunar|$p|$(dump thunar $p)"; done
   echo "xfce4-notifyd|/theme|$(dump xfce4-notifyd /theme)"
   echo "xfce4-keyboard-shortcuts|/commands/custom/<Super>space|$(dump xfce4-keyboard-shortcuts '/commands/custom/<Super>space')"
   # every custom shortcut (commands + window manager), so new ones travel too
@@ -64,6 +64,8 @@ dump() { xfconf-query -c "$1" -p "$2" 2>/dev/null; }
     echo "xfce4-keyboard-shortcuts|$k|$(dump xfce4-keyboard-shortcuts "$k")"; done
   for p in /plugins/plugin-16/enable-mpris /plugins/plugin-16/enable-multimedia-keys; do
     echo "xfce4-panel|$p|$(dump xfce4-panel $p)"; done
+  # Super+L runs xflock4, which runs this command
+  echo "xfce4-session|/general/LockCommand|$(dump xfce4-session /general/LockCommand)"
 } > "$F/xfconf/settings.txt"
 # full panel layout (plugins + order), only applied with install.sh --panel
 cp -a "$HOME/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" "$F/xfconf/xfce4-panel.xml"
