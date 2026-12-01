@@ -43,7 +43,8 @@ Home paths are stored as `@HOME@` in `files/`; install.sh writes the real one ba
    `~/.config/desktop-look-backup-<date>`.
 4. Copies the files into place, makes Ghostty XFCE's terminal, builds `pinch-zoom` on a laptop,
    hides other autostart entries that start picom, clones the Qogir and WhiteSur icon themes from
-   GitHub when they are missing, builds the WhiteSur-Night overlay and adds Starship to
+   GitHub when they are missing, builds the WhiteSur-Night overlay (over WhiteSur-dark in
+   `~/.local/share/icons` or `/usr/share/icons`) and adds Starship to
    `~/.bashrc`.
 5. Applies `files/xfconf/settings.txt`, creating missing properties with a guessed type, and sets
    the wallpaper on every monitor and workspace.

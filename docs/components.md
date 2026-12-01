@@ -197,7 +197,8 @@ Files: `config/gtk-3.0/gtk.css`, `bin/make-icon-overlay`, `config/fontconfig/fon
   in the toolbar.
 - Icons: WhiteSur-Night, an overlay over WhiteSur-dark made by `make-icon-overlay`. WhiteSur-dark
   draws folders as white outlines below 32 px, so the overlay links its colored scalable folders in
-  at 16 to 24 px (list views, sidebars) and inherits everything else.
+  at 16 to 24 px (list views, sidebars) and inherits everything else. The overlay lives in
+  `~/.local/share/icons` and works with WhiteSur-dark there or in `/usr/share/icons`.
 - Cursor: Bibata Modern Ice, 24 px.
 - Fonts: Inter for the interface, JetBrains Mono Nerd Font for monospace. `fonts.conf` puts them
   first for `sans-serif` and `monospace`, so apps without fonts of their own do not fall back to

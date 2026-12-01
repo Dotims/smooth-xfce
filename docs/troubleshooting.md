@@ -163,6 +163,17 @@ calendar's *secret address in iCal format*, and that `python-icalendar` and
 WhiteSur-dark has no colored folders below 32 px. The icon theme has to be WhiteSur-Night, the
 overlay `make-icon-overlay` builds, not WhiteSur-dark itself.
 
+### Apps show generic icons after install.sh
+
+The icon theme is set to WhiteSur-Night, but the overlay was never built. Before 2026-12-01
+install.sh looked for WhiteSur-dark only in `~/.local/share/icons`, so a WhiteSur installed from a
+package in `/usr/share/icons` failed with "no WhiteSur-dark". The overlay now always goes to
+`~/.local/share/icons` and links to WhiteSur-dark wherever it is:
+
+```sh
+make-icon-overlay /usr/share/icons
+```
+
 ### Apps fall back to DejaVu
 
 fontconfig preferred Noto, which is not installed. `fonts.conf` puts Inter and JetBrains Mono

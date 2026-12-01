@@ -2,6 +2,11 @@
 
 Notable changes, newest first, by the date they landed on `main`.
 
+## 2026-12-01
+
+- install.sh builds the WhiteSur-Night icon overlay also when WhiteSur comes from a package in
+  `/usr/share/icons`; before, that machine was left with a missing icon theme.
+
 ## 2026-11-29
 
 - The clipboard history (`Super+V`) records again after login. clipmenud started before the X

@@ -65,7 +65,9 @@ if [ ! -d "$HOME/.local/share/icons/WhiteSur-dark" ] && [ ! -d /usr/share/icons/
     (cd "$Q/w" && ./install.sh -d "$HOME/.local/share/icons" >/dev/null) ; rm -rf "$Q"
 fi
 # WhiteSur-Night = WhiteSur-dark with its colored folders also at 16-24 px (Thunar's list view)
-"$HOME/.local/bin/make-icon-overlay" "$HOME/.local/share/icons" >/dev/null || echo "!! icon overlay failed"
+# (WhiteSur-dark is in ~/.local/share/icons when cloned above, in /usr/share/icons from a package)
+WS="$HOME/.local/share/icons"; [ -d "$WS/WhiteSur-dark" ] || WS=/usr/share/icons
+"$HOME/.local/bin/make-icon-overlay" "$WS" >/dev/null || echo "!! icon overlay failed"
 fc-cache -f >/dev/null
 grep -q 'starship init bash' "$HOME/.bashrc" 2>/dev/null || echo 'eval "$(starship init bash)"' >> "$HOME/.bashrc"
 
