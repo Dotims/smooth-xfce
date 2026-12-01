@@ -81,6 +81,12 @@ Clicking it opens quick settings:
 | Battery, or the computer name and uptime | upower, `/proc/uptime` |
 | Buttons: settings, lock, screen off, power | `xfce4-settings-manager`, `lock-now`, `xset dpms force off`, `rofi-power` |
 
+The mixer has one row per program. A virtual sink with the property `desktop-look.app` (the app's
+binary) and `desktop-look.app-part` (a label) becomes a row of its own, named like "Vesktop - chat",
+whose slider sets that sink's volume; it is left out of the output picker, and the streams playing
+into it get no separate row. This lets one app's parts, such as a voice call and its notification
+sounds sent to two loopback sinks, have separate volumes.
+
 Lists slide open under their tile, and the window resizes with them on every frame while its
 bottom edge stays on the panel. `QUICK_SETTINGS_DEMO=1` fills everything with sample values for
 screenshots.

@@ -26,6 +26,8 @@ HAS_WIFI = any(os.path.exists(f'/sys/class/net/{d}/wireless') for d in os.listdi
 # external monitors have no backlight, so a desktop gets no brightness slider
 HAS_BACKLIGHT = os.path.isdir('/sys/class/backlight') and bool(os.listdir('/sys/class/backlight'))
 APPS = {}
+# sink properties that turn a virtual sink into a mixer row: the app's binary, and what part of it
+APP_SINK, APP_SINK_PART = 'desktop-look.app', 'desktop-look.app-part'
 
 CSS = b"""
 .card { padding: 14px; min-width: 330px; }
@@ -220,6 +222,8 @@ class AppRow(Gtk.Box):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         self.app = app
         name, icon = app_identity(app['binary'], app['name'])
+        if app.get('part'):
+            name = f'{name} - {app["part"]}'
         self.pack_start(label('caption', name, xalign=0, margin_start=34, ellipsize=3), False, False, 0)
         self.icon = Gtk.Image.new_from_gicon(icon, Gtk.IconSize.LARGE_TOOLBAR)
         self.icon.set_pixel_size(18)
@@ -426,8 +430,9 @@ class QuickSettings(Popup):
         self.volume.glyph.set_text('\U000f075f' if 'yes' in out else '\U000f057e')
 
     def got_sinks(self, default, out):
-        self.sinks = [{'name': n, 'description': d} for n, d in
-                      re.findall(r'^\s*Name: (.+)\n(?:.*\n)*?\s*Description: (.+)$', out, re.M)]
+        # a sink that belongs to one app is a mixer row, not an output to pick
+        self.sinks = [{'name': f.get('Name', ''), 'description': f.get('Description', f.get('Name', ''))}
+                      for _, f, props in pactl_blocks(out, 'Sink') if APP_SINK not in props]
         self.default_sink = default
         desc = next((s.get('description', s['name']) for s in self.sinks if s['name'] == default), '')
         self.sink_caption.set_text(desc)
@@ -486,12 +491,16 @@ class QuickSettings(Popup):
 
     def set_app_volume(self, row, value):
         row.app['volume'] = value
+        if row.app.get('sink'):
+            sh(['pactl', 'set-sink-volume', row.app['sink'], f'{value}%'])
         for stream in row.app['streams']:
             sh(['pactl', 'set-sink-input-volume', str(stream), f'{value}%'])
 
     def toggle_app_mute(self, row):
         row.app['muted'] = not row.app['muted']
         row.show_state()
+        if row.app.get('sink'):
+            sh(['pactl', 'set-sink-mute', row.app['sink'], '1' if row.app['muted'] else '0'])
         for stream in row.app['streams']:
             sh(['pactl', 'set-sink-input-mute', str(stream), '1' if row.app['muted'] else '0'])
 
@@ -602,18 +611,30 @@ class QuickSettings(Popup):
     # --- per-app volume ------------------------------------------------------------------------
 
     def read_mixer(self, done):
-        sh(['pactl', 'list', 'sink-inputs'],
-           lambda inputs: sh(['pactl', 'list', 'clients'],
-                             lambda clients: done(self.mixer_apps(inputs, clients))))
+        sh(['pactl', 'list', 'sinks'],
+           lambda sinks: sh(['pactl', 'list', 'sink-inputs'],
+                            lambda inputs: sh(['pactl', 'list', 'clients'],
+                                              lambda clients: done(self.mixer_apps(sinks, inputs, clients)))))
 
-    def mixer_apps(self, inputs, clients):
+    def mixer_apps(self, sinks, inputs, clients):
         """Playback streams grouped per program, like the Windows mixer: one slider per app."""
         owners = {i: props for i, _, props in pactl_blocks(clients, 'Client')}
+        # sinks marked with APP_SINK (e.g. an app's calls and its notification sounds) get a row each
+        app_sinks = {index: {'key': 'sink:' + fields.get('Name', ''), 'binary': props[APP_SINK],
+                             'name': props[APP_SINK], 'part': props.get(APP_SINK_PART, ''),
+                             'sink': fields.get('Name', ''), 'streams': [],
+                             'volume': max(map(int, re.findall(r'(\d+)%', fields.get('Volume', ''))),
+                                           default=0),
+                             'muted': fields.get('Mute') == 'yes'}
+                     for index, fields, props in pactl_blocks(sinks, 'Sink') if APP_SINK in props}
         apps = {}
         for index, fields, props in pactl_blocks(inputs, 'Sink Input'):
             # the EQ's own loopback and short event sounds are not apps
             if props.get('node.virtual') == 'true' or props.get('media.role') == 'event':
                 continue
+            sink = fields.get('Sink', '')
+            if sink.isdigit() and int(sink) in app_sinks:
+                continue  # its sink's row covers it
             client = fields.get('Client', '')
             owner = owners.get(int(client), {}) if client.isdigit() else {}
             binary = owner.get('application.process.binary', '')
@@ -627,7 +648,7 @@ class QuickSettings(Popup):
             app['streams'].append(index)
             app['volume'] = max([app['volume'], *map(int, re.findall(r'(\d+)%', fields.get('Volume', '')))])
             app['muted'] = app['muted'] and fields.get('Mute') == 'yes'
-        return list(apps.values())
+        return list(apps.values()) + list(app_sinks.values())
 
     def fill_mixer(self, apps):
         for child in self.mixer.get_children():

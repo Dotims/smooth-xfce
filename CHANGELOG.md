@@ -4,6 +4,9 @@ Notable changes, newest first, by the date they landed on `main`.
 
 ## 2026-12-01
 
+- The quick settings mixer shows a virtual sink marked with `desktop-look.app` as an app row of its
+  own and keeps it out of the output picker, so an app's call and notification sounds can have
+  separate sliders ([components](docs/components.md#status-button-and-quick-settings)).
 - install.sh builds the WhiteSur-Night icon overlay also when WhiteSur comes from a package in
   `/usr/share/icons`; before, that machine was left with a missing icon theme.
 
