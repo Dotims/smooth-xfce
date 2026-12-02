@@ -4,8 +4,8 @@ Notable changes, newest first, by the date they landed on `main`.
 
 ## 2026-12-02
 
-- The panel battery shows a lightning bolt while the charger is in, green while it charges, and
-  its percentage is bolder and readable over the empty part of the battery too
+- The panel battery shows its percentage as text next to an outlined battery, with a bolt inside
+  it while the charger is in and a green fill while it charges
   ([components](docs/components.md#status-button-and-quick-settings)).
 
 ## 2026-12-01

@@ -12,7 +12,7 @@ OUT = os.path.join(os.environ.get('XDG_RUNTIME_DIR', '/tmp'), 'status-icons')
 # Adwaita's filled, rounded symbolic icons stay soft at 16 px; Qogir's thin outlines look jagged
 ICONS = ['/usr/share/icons/Adwaita/symbolic/status', '/usr/share/icons/Adwaita/symbolic/devices',
          os.path.expanduser('~/.icons/Qogir-Dark/symbolic/status')]
-HEIGHT, ICON, GAP, BW, BOLT = 24, 16, 13, 30, 10
+HEIGHT, ICON, GAP, BW, BH, TGAP = 24, 16, 13, 25, 13, 5
 WHITE = (0.91, 0.93, 0.98)
 RED = (0xf7 / 255, 0x76 / 255, 0x8e / 255)
 GREEN = (0x9e / 255, 0xce / 255, 0x6a / 255)
@@ -157,7 +157,7 @@ class StatusBar:
         items = [wifi] + (['bluetooth-active-symbolic'] if bt else []) + [sound]
         width = len(items) * ICON + (len(items) - 1) * GAP
         if battery:
-            width += GAP + BW + 4 + (BOLT if battery[2] else 0)
+            width += GAP + self.percent(battery[0])[1] + TGAP + BW + 3
         surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, width, HEIGHT)
         cr = cairo.Context(surf)
         x = 0
@@ -183,57 +183,63 @@ class StatusBar:
         cr.set_source_rgb(*WHITE)
         cr.mask_surface(mask, x, y)
 
-    def draw_battery(self, cr, x, cy, level, status, plugged):
-        # iOS style: the level fills the body and the percentage sits inside it
-        if plugged:
-            self.draw_bolt(cr, x, cy, GREEN if status == 'Charging' else WHITE)
-            x += BOLT
-        h, r = 15, 4.5
-        y = cy - h / 2
-        rounded(cr, x, y, BW, h, r)
-        cr.set_source_rgba(*WHITE, 0.22)
-        cr.fill()
-        fill = GREEN if status == 'Charging' else RED if level <= 20 else WHITE
-        split = x + BW * min(level, 100) / 100
-        cr.save()
-        rounded(cr, x, y, BW, h, r)
-        cr.clip()
-        cr.rectangle(x, y, split - x, h)
-        cr.set_source_rgb(*fill)
-        cr.fill()
-        cr.restore()
-        cr.arc(x + BW + 1.6, cy, 2.2, -math.pi / 2, math.pi / 2)
-        cr.set_source_rgba(*WHITE, 0.5)
-        cr.fill()
-        layout = PangoCairo.create_layout(cr)
+    def percent(self, level):
+        # the percentage as a layout and its width; it sits left of the battery in the icons' white
+        if not hasattr(self, 'text_cr'):
+            self.text_cr = cairo.Context(cairo.ImageSurface(cairo.FORMAT_ARGB32, 1, 1))
+        layout = PangoCairo.create_layout(self.text_cr)
         fo = cairo.FontOptions()
         fo.set_antialias(cairo.ANTIALIAS_GRAY)  # subpixel colour fringes show on a transparent image
         PangoCairo.context_set_font_options(layout.get_context(), fo)
         layout.context_changed()
-        desc = Pango.FontDescription('Inter Bold')
-        desc.set_absolute_size(11 * Pango.SCALE)
+        desc = Pango.FontDescription('Inter SemiBold')
+        desc.set_absolute_size(12 * Pango.SCALE)
         layout.set_font_description(desc)
-        layout.set_text(str(level), -1)
-        tw, th = layout.get_pixel_size()
-        tx, ty = x + (BW - tw) / 2, cy - th / 2 + 0.5
-        # the digits are navy over the fill and white over the empty part, so both halves read
-        for left, right, colour in ((x, split, NAVY), (split, x + BW, WHITE)):
-            cr.save()
-            cr.rectangle(left, y, right - left, h)
-            cr.clip()
-            cr.set_source_rgb(*colour)
-            cr.move_to(tx, ty)
-            PangoCairo.show_layout(cr, layout)
-            cr.restore()
+        layout.set_text(f'{level}%', -1)
+        return layout, layout.get_pixel_size()[0]
 
-    def draw_bolt(self, cr, x, cy, colour):
-        # a lightning bolt left of the body: shown whenever the charger is in
-        pts = [(5.5, -6.5), (1, 1), (4.2, 1), (3, 6.5), (8, -1.2), (4.8, -1.2), (6.5, -6.5)]
-        cr.move_to(x + pts[0][0], cy + pts[0][1])
+    def draw_battery(self, cr, x, cy, level, status, plugged):
+        # macOS style: the percentage, then an outlined battery whose fill shows the level and a
+        # bolt inside it while the charger is in (green while it charges)
+        layout, tw = self.percent(level)
+        th = layout.get_pixel_size()[1]
+        cr.set_source_rgb(*WHITE)
+        cr.move_to(x, round(cy - th / 2))
+        PangoCairo.show_layout(cr, layout)
+        x += tw + TGAP
+        y = round(cy - BH / 2)
+        rounded(cr, x + 0.5, y + 0.5, BW - 1, BH - 1, 3.5)
+        cr.set_line_width(1)
+        cr.set_source_rgba(*WHITE, 0.55)
+        cr.stroke()
+        cr.arc(x + BW + 0.5, cy, 2, -math.pi / 2, math.pi / 2)
+        cr.fill()
+        charging = status == 'Charging'
+        fill = GREEN if charging else RED if level <= 20 else WHITE
+        inner = BW - 4
+        w = max(inner * min(level, 100) / 100, 2)
+        cr.save()
+        rounded(cr, x + 2, y + 2, inner, BH - 4, 2)
+        cr.clip()
+        rounded(cr, x + 2, y + 2, w, BH - 4, 2)
+        cr.set_source_rgb(*fill)
+        cr.fill()
+        cr.restore()
+        if plugged:
+            self.draw_bolt(cr, x + BW / 2, cy)
+
+    def draw_bolt(self, cr, cx, cy):
+        # white bolt with a navy rim, so it stands out on the fill and on the empty part alike
+        pts = [(1.2, -5.5), (-3, 0.8), (-0.3, 0.8), (-1.2, 5.5), (3, -0.8), (0.3, -0.8)]
+        cr.move_to(cx + pts[0][0], cy + pts[0][1])
         for px, py in pts[1:]:
-            cr.line_to(x + px, cy + py)
+            cr.line_to(cx + px, cy + py)
         cr.close_path()
-        cr.set_source_rgb(*colour)
+        cr.set_line_join(cairo.LINE_JOIN_ROUND)
+        cr.set_line_width(2)
+        cr.set_source_rgb(*NAVY)
+        cr.stroke_preserve()
+        cr.set_source_rgb(*WHITE)
         cr.fill()
 
     def write(self, name, data):

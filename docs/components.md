@@ -65,11 +65,10 @@ Files: `bin/status-icons`, `share/status_bar.py`, `bin/quick-settings`, `share/q
 `share/popup.py`, `bin/volume`.
 
 The status button is a single image: Wi-Fi (or a wired icon), Bluetooth while a device is
-connected, volume, and a battery with the level drawn inside it. The percentage is navy over the
-filled part and white over the empty part, so it reads at any level. A lightning bolt sits left of
-the battery while the charger is in: green and with a green fill while it charges, white when a
-charge threshold or a full battery holds it. The icons are Adwaita's filled symbolic ones, which
-stay soft at 16 px, with Qogir as the fallback.
+connected, volume, the battery percentage and an outlined battery whose fill shows the level:
+green while it charges, red at 20% or less. A bolt sits inside the battery while the charger is in,
+also when a charge threshold or a full battery holds the level. The icons are Adwaita's filled
+symbolic ones, which stay soft at 16 px, with Qogir as the fallback.
 
 Clicking it opens quick settings:
 
