@@ -2,6 +2,12 @@
 
 Notable changes, newest first, by the date they landed on `main`.
 
+## 2026-12-02
+
+- mpv is the video and audio player, with the uosc controls in Tokyo Night colors, frame previews
+  over the timeline and volume on the mouse wheel, the arrow keys and a slider
+  ([components](docs/components.md#video-player)).
+
 ## 2026-12-01
 
 - The quick settings mixer shows a virtual sink marked with `desktop-look.app` as an app row of its

@@ -18,7 +18,7 @@ The other pages:
 | --- | --- | --- |
 | `install.sh` | applies everything, see [below](#installsh) | |
 | `snapshot.sh` | copies the running desktop back into `files/`, see [below](#snapshotsh) | |
-| `files/config/` | picom, rofi, Ghostty, GTK CSS, skippy-xd, touchegg, fontconfig, Starship, fastfetch, btop, Flameshot, autostart entries | `~/.config/` |
+| `files/config/` | picom, rofi, Ghostty, GTK CSS, skippy-xd, touchegg, fontconfig, Starship, fastfetch, btop, Flameshot, mpv, autostart entries | `~/.config/` |
 | `files/bin/` | the commands that the panel, shortcuts and autostart entries run | `~/.local/bin/` |
 | `files/share/` | the Python programs (popups, lock screen, status button, cover art, cheat sheet, OSD), `pinch-zoom.c`, the Ghostty helper | `~/.local/share/desktop-look/` |
 | `files/libexec/xsecurelock/` | the lock screen's saver and auth modules | `~/.local/libexec/xsecurelock/` |
@@ -45,7 +45,8 @@ Home paths are stored as `@HOME@` in `files/`; install.sh writes the real one ba
    hides other autostart entries that start picom, clones the Qogir and WhiteSur icon themes from
    GitHub when they are missing, builds the WhiteSur-Night overlay (over WhiteSur-dark in
    `~/.local/share/icons` or `/usr/share/icons`) and adds Starship to
-   `~/.bashrc`.
+   `~/.bashrc`. Downloads the pinned uosc release and thumbfast script into `~/.config/mpv/` and
+   makes mpv the default app for video and audio.
 5. Applies `files/xfconf/settings.txt`, creating missing properties with a guessed type, and sets
    the wallpaper on every monitor and workspace.
 6. Sets three workspaces (Work, Study, Personal) and enables touchegg on a laptop and the clipmenud
@@ -139,6 +140,7 @@ of `files/config/picom/picom.conf`, and [animations.md](animations.md) explains 
 | `$XDG_RUNTIME_DIR/status-icons/` | quick settings daemon | the status button image and tooltip |
 | `$XDG_RUNTIME_DIR/volume-osd.id` | `volume` | the notification that the volume bar keeps updating |
 | `~/.config/night-shift.json` | quick settings | night light on or off, and its temperature |
+| `~/.local/state/mpv/watch_later/` | mpv | where each closed file stopped, so it reopens there |
 
 ## Laptop or desktop
 

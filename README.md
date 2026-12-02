@@ -45,6 +45,10 @@ screen, all in the Tokyo Night palette.
 - **Terminal**: Ghostty in Tokyo Night with JetBrains Mono. Tabs sit in the title bar with a + button
   and open in the current folder. A Starship prompt, fastfetch and btop use the same colors, and the
   drop-down terminal stays xfce4-terminal.
+- **Video player**: mpv opens every video and audio file, with the [uosc](https://github.com/tomasklaen/uosc)
+  controls in Tokyo Night colors and frame previews over the timeline from
+  [thumbfast](https://github.com/po5/thumbfast). The mouse wheel, the arrow keys or the slider on the
+  right change the volume (up to 150%), and a file opens where it was closed.
 - **Login and boot**: LightDM greeter, GRUB theme and Plymouth splash.
 
 ## Shortcuts

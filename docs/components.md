@@ -16,6 +16,7 @@ relative to `files/`. How the parts fit together is in [architecture.md](archite
 - [Cheat sheet](#cheat-sheet)
 - [Touchpad](#touchpad)
 - [Screenshots](#screenshots)
+- [Video player](#video-player)
 - [Login and boot](#login-and-boot)
 - [Extras](#extras)
 
@@ -242,6 +243,26 @@ and sends fine Ctrl+wheel steps through a uinput device. install.sh builds it wi
 `Print` opens Flameshot, `Shift+Super+S` copies a region with xfce4-screenshooter and `Alt+Print`
 captures the active window. picom keeps shadows, corners, blur, dimming and animations off both
 tools, so their selection overlays show the screen exactly as it is.
+
+## Video player
+
+mpv with the uosc interface instead of its stock controller (`config/mpv/`).
+
+- `mpv.conf`: no window frame (uosc draws a top bar with the title and window buttons), Inter for
+  on-screen text, hardware decoding, volume up to 150%, `save-position-on-quit` so a file reopens
+  where it was closed. The bars hide with the cursor after 1.5 s.
+- `input.conf`: the wheel and `Up`/`Down` change the volume by 5 and flash uosc's volume slider,
+  `m` mutes, `Left`/`Right` seek 5 s, right click opens the uosc menu, `s`/`a` pick subtitles and
+  the audio track, `p` the playlist, `Tab` shows the whole interface. The wheel over the timeline
+  still seeks.
+- `script-opts/uosc.conf`: the Tokyo Night colors of the rest of the desktop, a bar timeline, the
+  volume slider on the right, the next file in the folder plays when one ends.
+- `script-opts/thumbfast.conf`: frame previews over the timeline for local files, 320x180 at most.
+
+uosc and thumbfast are not in this repository. install.sh downloads the pinned uosc release
+(`UOSC`) and thumbfast commit (`THUMBFAST`) into `~/.config/mpv/`, and makes `mpv.desktop` the
+default app for every type it lists, so `.webm` stops opening in Firefox. To move to a newer uosc,
+change `UOSC` and run install.sh again.
 
 ## Login and boot
 
