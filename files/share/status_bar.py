@@ -12,7 +12,7 @@ OUT = os.path.join(os.environ.get('XDG_RUNTIME_DIR', '/tmp'), 'status-icons')
 # Adwaita's filled, rounded symbolic icons stay soft at 16 px; Qogir's thin outlines look jagged
 ICONS = ['/usr/share/icons/Adwaita/symbolic/status', '/usr/share/icons/Adwaita/symbolic/devices',
          os.path.expanduser('~/.icons/Qogir-Dark/symbolic/status')]
-HEIGHT, ICON, GAP, BW, BH, TGAP = 24, 16, 13, 25, 13, 5
+HEIGHT, ICON, GAP, BW, BH, TGAP = 24, 16, 13, 31, 17, 5
 WHITE = (0.91, 0.93, 0.98)
 RED = (0xf7 / 255, 0x76 / 255, 0x8e / 255)
 GREEN = (0x9e / 255, 0xce / 255, 0x6a / 255)
@@ -192,8 +192,8 @@ class StatusBar:
         fo.set_antialias(cairo.ANTIALIAS_GRAY)  # subpixel colour fringes show on a transparent image
         PangoCairo.context_set_font_options(layout.get_context(), fo)
         layout.context_changed()
-        desc = Pango.FontDescription('Inter SemiBold')
-        desc.set_absolute_size(12 * Pango.SCALE)
+        desc = Pango.FontDescription('Inter Bold')
+        desc.set_absolute_size(14 * Pango.SCALE)
         layout.set_font_description(desc)
         layout.set_text(f'{level}%', -1)
         return layout, layout.get_pixel_size()[0]
@@ -208,20 +208,20 @@ class StatusBar:
         PangoCairo.show_layout(cr, layout)
         x += tw + TGAP
         y = round(cy - BH / 2)
-        rounded(cr, x + 0.5, y + 0.5, BW - 1, BH - 1, 3.5)
-        cr.set_line_width(1)
-        cr.set_source_rgba(*WHITE, 0.55)
+        rounded(cr, x + 0.75, y + 0.75, BW - 1.5, BH - 1.5, 4.5)
+        cr.set_line_width(1.5)
+        cr.set_source_rgba(*WHITE, 0.85)
         cr.stroke()
-        cr.arc(x + BW + 0.5, cy, 2, -math.pi / 2, math.pi / 2)
+        cr.arc(x + BW + 0.5, cy, 2.5, -math.pi / 2, math.pi / 2)
         cr.fill()
         charging = status == 'Charging'
         fill = GREEN if charging else RED if level <= 20 else WHITE
-        inner = BW - 4
-        w = max(inner * min(level, 100) / 100, 2)
+        inner = BW - 6
+        w = max(inner * min(level, 100) / 100, 2.5)
         cr.save()
-        rounded(cr, x + 2, y + 2, inner, BH - 4, 2)
+        rounded(cr, x + 3, y + 3, inner, BH - 6, 2)
         cr.clip()
-        rounded(cr, x + 2, y + 2, w, BH - 4, 2)
+        rounded(cr, x + 3, y + 3, w, BH - 6, 2)
         cr.set_source_rgb(*fill)
         cr.fill()
         cr.restore()
@@ -230,7 +230,7 @@ class StatusBar:
 
     def draw_bolt(self, cr, cx, cy):
         # white bolt with a navy rim, so it stands out on the fill and on the empty part alike
-        pts = [(1.2, -5.5), (-3, 0.8), (-0.3, 0.8), (-1.2, 5.5), (3, -0.8), (0.3, -0.8)]
+        pts = [(1.6, -7.2), (-3.9, 1), (-0.4, 1), (-1.6, 7.2), (3.9, -1), (0.4, -1)]
         cr.move_to(cx + pts[0][0], cy + pts[0][1])
         for px, py in pts[1:]:
             cr.line_to(cx + px, cy + py)
