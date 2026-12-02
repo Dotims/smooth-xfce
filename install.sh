@@ -19,7 +19,7 @@ echo "==> packages"
 sudo pacman -S --needed --noconfirm picom rofi starship ghostty xsecurelock inter-font \
   ttf-jetbrains-mono-nerd papirus-icon-theme xfce4-docklike-plugin python-pillow xdotool \
   rofi-emoji rofi-calc playerctl wmctrl clipmenu xfce4-genmon-plugin xclip python-gobject python-cairo \
-  fastfetch btop redshift network-manager-applet python-icalendar python-recurring-ical-events \
+  fastfetch btop redshift network-manager-applet python-icalendar python-recurring-ical-events mpv unzip \
   ${LAPTOP:+touchegg brightnessctl}
 pacman -Q bibata-cursor-theme-bin >/dev/null 2>&1 || pacman -Q bibata-cursor-theme >/dev/null 2>&1 || \
   echo "!! install bibata-cursor-theme-bin from AUR for the cursor"
@@ -70,6 +70,19 @@ WS="$HOME/.local/share/icons"; [ -d "$WS/WhiteSur-dark" ] || WS=/usr/share/icons
 "$HOME/.local/bin/make-icon-overlay" "$WS" >/dev/null || echo "!! icon overlay failed"
 fc-cache -f >/dev/null
 grep -q 'starship init bash' "$HOME/.bashrc" 2>/dev/null || echo 'eval "$(starship init bash)"' >> "$HOME/.bashrc"
+
+echo "==> mpv: uosc controls, thumbfast previews, default for video and audio"
+UOSC=5.13.0 THUMBFAST=3b02f84d6f1fd2fd94110357e06b989883420a8c
+MP="$HOME/.config/mpv"
+if ! grep -qs "uosc_version = '$UOSC'" "$MP/scripts/uosc/main.lua"; then
+  Q=$(mktemp -d) && curl -fsSL -o "$Q/uosc.zip" "https://github.com/tomasklaen/uosc/releases/download/$UOSC/uosc.zip" && \
+    rm -rf "$MP/scripts/uosc" && unzip -qo "$Q/uosc.zip" -d "$MP" || echo "!! uosc download failed"; rm -rf "$Q"
+fi
+curl -fsSL -o "$MP/scripts/thumbfast.lua" --create-dirs \
+  "https://raw.githubusercontent.com/po5/thumbfast/$THUMBFAST/thumbfast.lua" || echo "!! thumbfast download failed"
+# every type mpv.desktop lists, webm included (Firefox claims it otherwise)
+grep '^MimeType=' /usr/share/applications/mpv.desktop | cut -d= -f2 | tr ';' '\n' | grep . | \
+  xargs -r xdg-mime default mpv.desktop
 
 echo "==> xfconf"
 while IFS='|' read -r ch p v; do

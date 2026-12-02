@@ -30,6 +30,10 @@ cp_rel btop/btop.conf
 cp_rel ghostty/config
 cp_rel ghostty/tabs.css
 cp_rel flameshot/flameshot.ini
+cp_rel mpv/mpv.conf
+cp_rel mpv/input.conf
+cp_rel mpv/script-opts/uosc.conf
+cp_rel mpv/script-opts/thumbfast.conf
 
 tar -C "$HOME/.themes" -czf "$F/themes/themes.tar.gz" Qogir-Dark Qogir-Dark-Night Night-Glass
 cp -a "$HOME/.icons/default/index.theme" "$F/themes/cursor-index.theme"
