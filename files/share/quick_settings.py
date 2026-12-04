@@ -286,6 +286,7 @@ class QuickSettings(Popup):
         self.resources = Resources(self.status.set_alerts)
         self.guard = Guard()
         for name, kind, act in (('osd', 's', lambda text: self.osd.label(text.get_string())),
+                                ('color', 's', lambda text: self.osd.color(text.get_string())),
                                 ('volume', None, lambda _: self.show_volume()),
                                 ('mic', None, lambda _: self.show_mic())):
             action = Gio.SimpleAction.new(name, GLib.VariantType.new(kind) if kind else None)

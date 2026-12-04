@@ -1,7 +1,8 @@
 # The on-screen display: a glass label low in the middle of the screen for the volume, the output
-# the sound moved to, workspace names and "Copied". It lives in the quick settings daemon, which
-# keeps the window ready; `osd` and `volume` reach it over D-Bus.
+# the sound moved to, workspace names, "Copied" and a picked colour. It lives in the quick settings
+# daemon, which keeps the window ready; `osd`, `volume` and `pick-color` reach it over D-Bus.
 import math
+import re
 
 import cairo
 from popup import label  # first: it picks the GTK version
@@ -73,6 +74,26 @@ class Bar(Gtk.DrawingArea):
         cr.fill()
 
 
+class Swatch(Gtk.DrawingArea):
+    """A picked colour as a small rounded square."""
+
+    def __init__(self):
+        super().__init__(valign=Gtk.Align.CENTER)
+        self.set_size_request(22, 22)
+        self.rgb = (0, 0, 0)
+        self.connect('draw', self.draw)
+
+    def draw(self, _widget, cr):
+        w, h = self.get_allocated_width(), self.get_allocated_height()
+        rounded(cr, 0.5, 0.5, w - 1, h - 1, 6)
+        cr.set_source_rgb(*self.rgb)
+        cr.fill_preserve()
+        # the edge keeps a colour close to the glass visible
+        cr.set_source_rgba(1, 1, 1, 0.22)
+        cr.set_line_width(1)
+        cr.stroke()
+
+
 class Osd:
     def __init__(self):
         css = Gtk.CssProvider()
@@ -88,10 +109,10 @@ class Osd:
         w.connect('realize', lambda win: win.input_shape_combine_region(cairo.Region()))
         self.box = Gtk.Box(spacing=14)
         self.box.set_name('osd')
-        self.glyph = label('osd-glyph')
+        self.glyph, self.swatch = label('osd-glyph'), Swatch()
         self.text = label('osd-text', ellipsize=3, max_width_chars=32)
         self.bar, self.value = Bar(), label('osd-value', xalign=1, width_chars=3)
-        for child in (self.glyph, self.text, self.bar, self.value):
+        for child in (self.glyph, self.swatch, self.text, self.bar, self.value):
             child.set_no_show_all(True)
             self.box.pack_start(child, False, False, 0)
         w.add(self.box)
@@ -105,13 +126,24 @@ class Osd:
         self.value.set_text(str(percent))
         self.show(glyph, None, True, muted, 1400)
 
-    def label(self, text, glyph=None, dim=False, ms=900):
+    def label(self, text, glyph=None, dim=False):
         self.text.set_text(text)
-        self.show(glyph, text, False, dim, ms)
+        # a word reads in under a second, a line of text takes longer
+        self.show(glyph, text, False, dim, min(900 + 30 * max(len(text) - 12, 0), 2000))
 
-    def show(self, glyph, text, level, dim, ms):
+    def color(self, text):
+        """A colour as #rrggbb: the colour itself next to its name."""
+        if not re.fullmatch(r'#[0-9a-fA-F]{6}', text):
+            return self.label(text)
+        self.swatch.rgb = tuple(int(text[i:i + 2], 16) / 255 for i in (1, 3, 5))
+        self.swatch.queue_draw()
+        self.text.set_text(text)
+        self.show(None, text, False, False, 1600, swatch=True)
+
+    def show(self, glyph, text, level, dim, ms, swatch=False):
         self.glyph.set_text(glyph or '')
         self.glyph.set_visible(bool(glyph))
+        self.swatch.set_visible(swatch)
         self.text.set_visible(text is not None)
         self.bar.set_visible(level)
         self.value.set_visible(level)

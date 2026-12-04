@@ -1,0 +1,10 @@
+#!/bin/bash
+# Shift+Super+C: click any pixel and its colour lands in the clipboard as #rrggbb. Esc cancels.
+command -v xcolor >/dev/null || {
+  notify-send -a "Colour picker" -i color-select "The colour picker needs xcolor" "sudo pacman -S xcolor"
+  exit 1; }
+hex=$(xcolor) && [ -n "$hex" ] || exit 0
+printf %s "$hex" | xclip -selection clipboard >/dev/null 2>&1
+gdbus call --session --dest dev.dotims.QuickSettings --object-path /dev/dotims/QuickSettings \
+  --method org.freedesktop.Application.ActivateAction color "[<'$hex'>]" '{}' >/dev/null 2>&1 || \
+  notify-send -a "Colour picker" -i color-select "$hex" "Copied to the clipboard"
