@@ -40,7 +40,8 @@ cp -a "$HOME/.icons/default/index.theme" "$F/themes/cursor-index.theme"
 
 for b in lock-now lock-saver lock-bg-make handy-mono-tray ws grid-windows clipboard-menu rofi-power now-playing cheatsheet calendar-popup quick-settings status-icons volume after-tray skippy ghostty-here panel-spacer make-icon-overlay osd sound-output panel-heal screen-text pick-color next-event; do cp -a "$HOME/.local/bin/$b" "$F/bin/"; done
 cp -a "$HOME"/Pictures/Wallpapers/* "$F/wallpapers/"
-mkdir -p "$F/share" && cp -a "$HOME"/.local/share/desktop-look/*.py "$HOME"/.local/share/desktop-look/blank.png "$F/share/"
+mkdir -p "$F/share" && cp -a "$HOME"/.local/share/desktop-look/*.py "$HOME"/.local/share/desktop-look/blank.png \
+  "$HOME"/.local/share/desktop-look/shell.bash "$F/share/"
 if [ -e "$HOME/.local/src/pinch-zoom/pinch-zoom.c" ]; then cp -a "$HOME/.local/src/pinch-zoom/pinch-zoom.c" "$F/share/"; else keep share/pinch-zoom.c; fi
 cp -a "$HOME/.local/share/xfce4/helpers/ghostty.desktop" "$F/share/ghostty-helper.desktop"
 cp -a "$HOME/.local/share/icons/arch-menu.svg" "$F/icons/"

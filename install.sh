@@ -21,6 +21,7 @@ sudo pacman -S --needed --noconfirm picom rofi starship ghostty xsecurelock inte
   rofi-emoji rofi-calc playerctl wmctrl clipmenu xfce4-genmon-plugin xclip python-gobject python-cairo \
   fastfetch btop redshift network-manager-applet python-icalendar python-recurring-ical-events mpv unzip \
   yt-dlp ristretto mousepad xfce4-screenshooter tesseract tesseract-data-eng xcolor \
+  fzf zoxide eza bat fd man-db man-pages \
   ${LAPTOP:+touchegg brightnessctl}
 pacman -Q bibata-cursor-theme-bin >/dev/null 2>&1 || pacman -Q bibata-cursor-theme >/dev/null 2>&1 || \
   echo "!! install bibata-cursor-theme-bin from AUR for the cursor"
@@ -72,6 +73,10 @@ WS="$HOME/.local/share/icons"; [ -d "$WS/WhiteSur-dark" ] || WS=/usr/share/icons
 "$HOME/.local/bin/make-icon-overlay" "$WS" >/dev/null || echo "!! icon overlay failed"
 fc-cache -f >/dev/null
 grep -q 'starship init bash' "$HOME/.bashrc" 2>/dev/null || echo 'eval "$(starship init bash)"' >> "$HOME/.bashrc"
+# one line, so the additions follow the repository and a user's own .bashrc stays theirs
+grep -q 'desktop-look/shell.bash' "$HOME/.bashrc" 2>/dev/null || printf '\n%s\n%s\n' \
+  '# history search, folder jumps and listings from desktop-look' \
+  '[ -f ~/.local/share/desktop-look/shell.bash ] && . ~/.local/share/desktop-look/shell.bash' >> "$HOME/.bashrc"
 
 echo "==> mpv: uosc controls, thumbfast previews, default for video and audio"
 UOSC=5.13.0 THUMBFAST=3b02f84d6f1fd2fd94110357e06b989883420a8c
