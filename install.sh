@@ -20,6 +20,7 @@ sudo pacman -S --needed --noconfirm picom rofi starship ghostty xsecurelock inte
   ttf-jetbrains-mono-nerd papirus-icon-theme xfce4-docklike-plugin python-pillow xdotool \
   rofi-emoji rofi-calc playerctl wmctrl clipmenu xfce4-genmon-plugin xclip python-gobject python-cairo \
   fastfetch btop redshift network-manager-applet python-icalendar python-recurring-ical-events mpv unzip \
+  yt-dlp ristretto mousepad xfce4-screenshooter tesseract tesseract-data-eng xcolor \
   ${LAPTOP:+touchegg brightnessctl}
 pacman -Q bibata-cursor-theme-bin >/dev/null 2>&1 || pacman -Q bibata-cursor-theme >/dev/null 2>&1 || \
   echo "!! install bibata-cursor-theme-bin from AUR for the cursor"
@@ -30,6 +31,7 @@ BK="$HOME/.config/desktop-look-backup-$(date +%Y%m%d-%H%M%S)"; mkdir -p "$BK"
   [ -e "$HOME/.config/$f" ] && mkdir -p "$BK/$(dirname "$f")" && cp -a "$HOME/.config/$f" "$BK/$f"; done
 for c in xfwm4 xsettings xfce4-terminal xfce4-panel xfce4-notifyd xfce4-keyboard-shortcuts; do
   xfconf-query -c "$c" -lv > "$BK/$c.dump" 2>/dev/null; done
+[ -e "$HOME/.config/mimeapps.list" ] && cp -a "$HOME/.config/mimeapps.list" "$BK/"
 
 echo "==> files"
 cp -a "$F/config/." "$HOME/.config/"
@@ -83,6 +85,24 @@ curl -fsSL -o "$MP/scripts/thumbfast.lua" --create-dirs \
 # every type mpv.desktop lists, webm included (Firefox claims it otherwise)
 grep '^MimeType=' /usr/share/applications/mpv.desktop | cut -d= -f2 | tr ';' '\n' | grep . | \
   xargs -r xdg-mime default mpv.desktop
+
+echo "==> default apps: pictures in the image viewer, text in the editor, code in the code editor"
+A=/usr/share/applications
+# every type the viewer lists; without this each format opens in whichever browser claimed it
+[ -e $A/org.xfce.ristretto.desktop ] && grep '^MimeType=' $A/org.xfce.ristretto.desktop | cut -d= -f2 | \
+  tr ';' '\n' | grep . | xargs -r xdg-mime default org.xfce.ristretto.desktop
+# plain text and the formats office suites and browsers claim
+[ -e $A/org.xfce.mousepad.desktop ] && xdg-mime default org.xfce.mousepad.desktop text/plain \
+  text/markdown application/json application/yaml application/toml application/xml text/x-log
+# source files; a .ts file counts as a Qt translation and .tsx as a Tiled tileset
+for c in com.microsoft.VSCode code code-oss codium; do
+  [ -e "$A/$c.desktop" ] || continue
+  xdg-mime default "$c.desktop" text/x-python text/javascript application/javascript \
+    text/vnd.trolltech.linguist application/x-tiled-tsx text/css text/x-scss text/x-csrc text/x-chdr \
+    text/x-c++src text/x-c++hdr text/x-java text/rust text/x-go text/x-kotlin application/x-php \
+    application/x-ruby text/x-lua application/sql text/x-shellscript application/x-shellscript
+  break
+done
 
 echo "==> xfconf"
 while IFS='|' read -r ch p v; do
