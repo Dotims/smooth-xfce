@@ -51,7 +51,12 @@ screen, all in the Tokyo Night palette.
 - **Video player**: mpv opens every video and audio file, with the [uosc](https://github.com/tomasklaen/uosc)
   controls in Tokyo Night colors and frame previews over the timeline from
   [thumbfast](https://github.com/po5/thumbfast). The mouse wheel, the arrow keys or the slider on the
-  right change the volume (up to 150%), and a file opens where it was closed.
+  right change the volume (up to 150%), and a file opens where it was closed. Frames follow the
+  monitor's refresh, so a film runs evenly on a 120 Hz screen, Polish and English subtitles next to
+  the file load by themselves and links play through yt-dlp.
+- **Tools**: copy the text out of any piece of the screen, pick a colour from it, send a window to
+  the other monitor. Pictures open in an image viewer, text in an editor and code in the code
+  editor, where each used to land in whichever browser claimed the format.
 - **Login and boot**: LightDM greeter, GRUB theme and Plymouth splash.
 
 ## Shortcuts
@@ -62,9 +67,11 @@ screen, all in the Tokyo Night palette.
 | `Super+Tab` | All windows at once (skippy-xd) |
 | `Super+1` `2` `3` | Workspaces, add `Shift` to move the window |
 | `Super+U` `I` `J` `K` | Window to a screen corner |
+| `Super+Shift+←` `→` | Window to the other monitor |
 | `Super+G` | Arrange every window in a grid |
 | `Super+V` | Clipboard history |
 | `Super+O` | Pick the sound output |
+| `Super+Shift+T` / `Super+Shift+C` | Copy the text in an area of the screen / pick a colour |
 | `Super+;` / `Super+C` | Emoji / calculator |
 | `Super+T` / `Ctrl+Shift+T` | Terminal / new tab in it |
 | `` Super+` `` | Drop-down terminal |

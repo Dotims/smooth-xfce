@@ -39,14 +39,15 @@ Home paths are stored as `@HOME@` in `files/`; install.sh writes the real one ba
 1. Renders a temporary copy of `files/` with your home path and looks for a battery to tell a
    laptop from a desktop.
 2. Installs the packages with pacman (touchegg and brightnessctl only on a laptop).
-3. Backs up every file it is about to replace, plus dumps of the xfconf channels it changes, to
-   `~/.config/desktop-look-backup-<date>`.
+3. Backs up every file it is about to replace, plus dumps of the xfconf channels it changes and
+   `mimeapps.list`, to `~/.config/desktop-look-backup-<date>`.
 4. Copies the files into place, makes Ghostty XFCE's terminal, builds `pinch-zoom` on a laptop,
    hides other autostart entries that start picom, clones the Qogir and WhiteSur icon themes from
    GitHub when they are missing, builds the WhiteSur-Night overlay (over WhiteSur-dark in
    `~/.local/share/icons` or `/usr/share/icons`) and adds Starship to
    `~/.bashrc`. Downloads the pinned uosc release and thumbfast script into `~/.config/mpv/` and
-   makes mpv the default app for video and audio.
+   makes mpv the default app for video and audio, Ristretto for pictures, Mousepad for text and an
+   installed code editor for source files.
 5. Applies `files/xfconf/settings.txt`, creating missing properties with a guessed type, and sets
    the wallpaper on every monitor and workspace.
 6. Sets three workspaces (Work, Study, Personal) and enables touchegg on a laptop and the clipmenud
@@ -95,7 +96,8 @@ Log out and back in once afterwards so every app picks up the fonts, cursor and 
 | touchegg, pinch-zoom | laptops only | touchpad gestures, smooth pinch zoom in Chrome |
 
 Everything else starts on demand from a shortcut or a click: `lock-now`, rofi, `ws`,
-`grid-windows`, `cheatsheet`, `volume`, `clipboard-menu`, `osd`, `sound-output`, `panel-heal`.
+`grid-windows`, `cheatsheet`, `volume`, `clipboard-menu`, `osd`, `sound-output`, `panel-heal`,
+`screen-text`, `pick-color`.
 
 ## How the parts talk to each other
 
@@ -108,7 +110,8 @@ in a long-running process keeps genmon from spawning anything heavy. `status-ico
 start the daemon itself: the daemon would inherit genmon's pipes and genmon would wait forever.
 
 **On-screen display.** `volume` and `osd` call `org.freedesktop.Application.ActivateAction` on
-`dev.dotims.QuickSettings` with the action `volume`, `mic` or `osd` (one string, the text). The
+`dev.dotims.QuickSettings` with the action `volume`, `mic`, `osd` (one string, the text) or
+`color` (one string, `#rrggbb`, from `pick-color`). The
 daemon reads the level and shows its ready window, which takes a few milliseconds where starting a
 Python program per key press took a fifth of a second. The daemon shows the same label by itself
 when the sound moves to another output.

@@ -151,6 +151,27 @@ systemctl --user reset-failed clipmenud
 systemctl --user start clipmenud
 ```
 
+### Shift+Super+Left or Right does not move the window
+
+xfwm4 only moves a window to a monitor whose edge meets the current monitor's edge exactly. Check
+`xrandr --listmonitors`: side by side, the second monitor's x offset has to equal the first one's
+width, with no gap and no overlap. Fix the layout in Settings, Display.
+
+### Shift+Super+T copies wrong or no text
+
+`screen-text` reads with tesseract, in the languages it has data for: `tesseract --list-langs`.
+Add one with its `tesseract-data-<code>` package, for example `tesseract-data-pol`. Drag a little
+wider than the text; letters cut by the edge of the region are lost. Symbols that a font joins
+into one sign, like the arrow of `=>` in a programming font, come out wrong.
+
+### A film stutters or the sound drifts
+
+Open the stats with `i` while it plays. "Display FPS" should be the monitor's rate, and "Mistimed"
+and "Dropped" should stay near 0. If they climb, the timing by the monitor's refresh does not suit
+this setup: comment out `video-sync`, `interpolation` and `tscale` in `~/.config/mpv/mpv.conf`. On
+two monitors with different rates the film is smoothest on the one whose rate is a multiple of the
+film's.
+
 ### Thunar's "Open Terminal Here" opens Ghostty in the home folder
 
 Ghostty only honors the folder as `--working-directory`. The exo helper runs `ghostty-here`, which

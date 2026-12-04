@@ -232,6 +232,10 @@ Files: `themes/themes.tar.gz` (Qogir-Dark-Night), `config/gtk-3.0/gtk.css`,
 - `Super+G` runs `grid-windows`, which lays out every visible window of the workspace in an even
   grid with 10 px gaps. `Super+U`, `I`, `J`, `K` tile a window to a corner and `Super+Left` and
   `Right` to a half.
+- `Shift+Super+Left` and `Right` move the window to the monitor on that side (xfwm4's
+  `move_window_to_monitor_*_key`). It keeps its place relative to the monitor, and a maximized or
+  tiled window stays so on the new one. xfwm4 only takes a monitor whose edge meets this one's
+  exactly, so a gap or an overlap in the display layout makes the keys do nothing.
 - Three workspaces: Work, Study and Personal. `ws` switches between them or moves a window, and
   shows the workspace name with `osd`.
 
@@ -265,6 +269,12 @@ Files: `config/gtk-3.0/gtk.css`, `bin/make-icon-overlay`, `config/fontconfig/fon
 - Fonts: Inter for the interface, JetBrains Mono Nerd Font for monospace. `fonts.conf` puts them
   first for `sans-serif` and `monospace`, so apps without fonts of their own do not fall back to
   DejaVu.
+- Default apps, set by install.sh with `xdg-mime`: pictures open in Ristretto (every type its
+  desktop file lists; before, each format went to whichever browser had claimed it), plain text,
+  Markdown, JSON, YAML, TOML, XML and logs in Mousepad, and source files in VS Code, Code OSS or
+  VSCodium when one is installed. A `.ts` file counts as a Qt translation and a `.tsx` file as a
+  Tiled tileset in the MIME database, so those two types go to the code editor as well. Video and
+  audio belong to [mpv](#video-player).
 
 ## Notifications and on-screen labels
 
@@ -273,8 +283,9 @@ Files: `config/gtk-3.0/gtk.css`, `bin/make-icon-overlay`, `config/fontconfig/fon
 - The on-screen display (`share/osd.py`) is a window of the quick settings daemon, so it is ready
   the moment a key asks for it: a glass label low in the middle of the primary monitor. It shows
   the volume as a bar with the number, the microphone state, the output the sound has just moved
-  to, and plain text. `osd "Text"` shows a label for 0.9 s; `ws` uses it for workspace names and
-  `clipboard-menu` for "Copied". Clicks pass through it.
+  to, a picked colour next to its code, and plain text. `osd "Text"` shows a label for 0.9 s, up
+  to 2 s for a long one; `ws` uses it for workspace names, `clipboard-menu` for "Copied" and
+  `screen-text` for what it read. Clicks pass through it.
 
 ## Cheat sheet
 
@@ -298,9 +309,22 @@ and sends fine Ctrl+wheel steps through a uinput device. install.sh builds it wi
 
 ## Screenshots
 
+Files: `bin/screen-text`, `bin/pick-color`.
+
 `Print` opens Flameshot, `Shift+Super+S` copies a region with xfce4-screenshooter and `Alt+Print`
 captures the active window. picom keeps shadows, corners, blur, dimming and animations off both
 tools, so their selection overlays show the screen exactly as it is.
+
+- `Shift+Super+T` runs `screen-text`: drag over a piece of the screen and the text in it is in the
+  clipboard, for text that cannot be selected (a picture, a video frame, a dialog). The region
+  comes from xfce4-screenshooter and tesseract reads it. Screen text is too small and often light
+  on dark, so the picture is first enlarged three times and inverted when its ground is dark;
+  that took a test screen of interface text, code and Polish letters from 87% to 99% right. It
+  reads every language tesseract has data for (`tesseract-data-<code>` packages; install.sh
+  brings English) and shows the result on screen. Esc cancels.
+- `Shift+Super+C` runs `pick-color`: [xcolor](https://github.com/Soft/xcolor) shows a magnifier,
+  a click copies the pixel's colour as `#rrggbb` and the on-screen display shows the colour next
+  to its code. Esc or a right click cancels.
 
 ## Video player
 
@@ -309,6 +333,21 @@ mpv with the uosc interface instead of its stock controller (`config/mpv/`).
 - `mpv.conf`: no window frame (uosc draws a top bar with the title and window buttons), Inter for
   on-screen text, hardware decoding, volume up to 150%, `save-position-on-quit` so a file reopens
   where it was closed. The bars hide with the cursor after 1.5 s.
+- Smooth motion: `video-sync=display-resample` times the frames by the monitor's refresh and
+  resamples the sound to match, where the default follows the sound card's clock and shows a frame
+  one refresh too long or too short now and then. A 24 fps film on a 120 Hz monitor then stays
+  on for exactly five refreshes a frame. `interpolation` with `tscale=oversample` blends the
+  frames only where the rate does not divide, such as 25 fps on 120 Hz. `deband` evens out the
+  stripes of low-bitrate video. In the stats (`i`), "Mistimed" and "Dropped" should stay near 0;
+  if they climb, comment these lines out.
+- Subtitles: Polish, then English (`slang`). A file next to the video loads when its name starts
+  like the video's, also from a `subs`, `sub`, `subtitles` or `napisy` folder. A file that is not
+  UTF-8 is read as Windows-1250, the usual encoding of Polish subtitle files. Text subtitles are
+  set in Inter with a dark outline; styled ones keep their own look.
+- Links: `mpv <address>` or a link dropped on the window plays through yt-dlp, up to 1080 lines
+  and without AV1, which older graphics cards decode on the processor. `Ctrl+V` (mpv's own
+  binding) adds the link or path in the clipboard to the playlist and plays it at once when
+  nothing else is playing.
 - `input.conf`: the wheel and `Up`/`Down` change the volume by 5 and flash uosc's volume slider,
   `m` mutes, `Left`/`Right` seek 5 s, right click opens the uosc menu, `s`/`a` pick subtitles and
   the audio track, `p` the playlist, `Tab` shows the whole interface. The wheel over the timeline

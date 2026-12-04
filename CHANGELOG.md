@@ -15,6 +15,14 @@ Notable changes, newest first, by the date they landed on `main`.
 - The sound moves to a Bluetooth speaker or headphones when they connect and back when they leave.
   `Super+O` picks the output in the launcher ([components](docs/components.md#sound)).
 - Quick settings restores the night light warmth at login.
+- `Shift+Super+T` copies the text in a dragged piece of the screen, `Shift+Super+C` picks a colour
+  and `Shift+Super+Left` and `Right` send the window to the other monitor
+  ([components](docs/components.md#screenshots)).
+- mpv times frames by the monitor's refresh, loads Polish and English subtitles next to the file,
+  reads Windows-1250 subtitle files and plays links up to 1080 lines
+  ([components](docs/components.md#video-player)).
+- install.sh sets the default apps: Ristretto for pictures, Mousepad for text, an installed code
+  editor for source files ([components](docs/components.md#files-icons-and-fonts)).
 - Troubleshooting explains a status button that drops out of the panel and how to put it back
   ([troubleshooting](docs/troubleshooting.md#the-status-button-is-gone)).
 
