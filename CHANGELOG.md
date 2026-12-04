@@ -23,6 +23,8 @@ Notable changes, newest first, by the date they landed on `main`.
   ([components](docs/components.md#video-player)).
 - install.sh sets the default apps: Ristretto for pictures, Mousepad for text, an installed code
   editor for source files ([components](docs/components.md#files-icons-and-fonts)).
+- The panel of a second monitor shows the next calendar event where the main panel shows the
+  track, with how soon it starts ([components](docs/components.md#next-event)).
 - Troubleshooting explains a status button that drops out of the panel and how to put it back
   ([troubleshooting](docs/troubleshooting.md#the-status-button-is-gone)).
 

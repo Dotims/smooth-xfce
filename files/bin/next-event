@@ -1,0 +1,8 @@
+#!/bin/bash
+# genmon: the next calendar event, on a monitor whose panel has no now playing. The calendar daemon
+# writes the whole answer and touches it every 20 s; without the daemon, an empty slot, so a
+# stopped daemon never leaves an old time on the panel.
+# Never start the daemon from here: it would inherit genmon's pipes and genmon would wait forever.
+f="${XDG_RUNTIME_DIR:-/tmp}/next-event/genmon"
+[ -s "$f" ] && (( $(printf '%(%s)T' -1) - $(stat -c %Y "$f") < 90 )) && exec cat "$f"
+echo "<img>$HOME/.local/share/desktop-look/blank.png</img><txt> </txt>"

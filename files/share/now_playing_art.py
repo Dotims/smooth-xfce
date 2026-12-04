@@ -61,13 +61,13 @@ def fit(lay, font, fg, text):
     return text[:lo].rstrip() + '\u2026'
 
 
-def text_lines(title, artist):
+def text_lines(title, artist, fg=ARTIST_FG):
     """Width of the block and its two lines. genmon centres label lines, so the shorter line gets
     no-break spaces until both are as wide, which reads as left aligned."""
     _, lay = layout()
     t = fit(lay, TITLE_FONT, TITLE_FG, title or 'Spotify')
-    a = fit(lay, ARTIST_FONT, ARTIST_FG, artist or '')
-    lines = [[TITLE_FONT, TITLE_FG, t], [ARTIST_FONT, ARTIST_FG, a]]
+    a = fit(lay, ARTIST_FONT, fg, artist or '')
+    lines = [[TITLE_FONT, TITLE_FG, t], [ARTIST_FONT, fg, a]]
     w = [width(lay, span(*ln)) for ln in lines]
     short, target = (0 if w[0] < w[1] else 1), max(w)
     cur = min(w)

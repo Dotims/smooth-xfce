@@ -2,7 +2,8 @@
 # Clock popup: month grid from Monday, Polish public holidays in red, the next day off, in English
 # or Polish (EN/PL in the footer, or the L key; the choice is remembered).
 # Google calendars listed in google-calendars.json (their secret iCal addresses) add a dot on days
-# with events, the agenda of today or of a clicked day, and what is coming up.
+# with events, the agenda of today or of a clicked day, and what is coming up. The next event also
+# goes to the panel of a second monitor (next_event.py).
 # Stays running hidden; `calendar-popup` toggles it over D-Bus so it opens instantly.
 import datetime as dt
 import hashlib
@@ -15,6 +16,7 @@ import urllib.request
 from collections import namedtuple
 
 from popup import Popup, label, run
+from next_event import NextEvent
 from gi.repository import Gdk, Gio, GLib, Gtk, Pango
 
 try:
@@ -48,6 +50,9 @@ TEXT = {
         'all_day': 'all day',
         'nothing': 'Nothing planned',
         'more': '+{} more',
+        'now': 'now',
+        'until': 'until {}',
+        'in_min': 'in {} min',
     },
     'pl': {
         'months': ['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień',
@@ -64,6 +69,9 @@ TEXT = {
         'all_day': 'cały dzień',
         'nothing': 'Nic zaplanowanego',
         'more': '+{} więcej',
+        'now': 'teraz',
+        'until': 'do {}',
+        'in_min': 'za {} min',
     },
 }
 
@@ -352,6 +360,8 @@ class Calendar(Popup):
         foot.pack_end(switch, False, False, 0)
         card.pack_start(foot, False, False, 0)
 
+        self.slot = NextEvent(lambda first, last: events(self.cals, first, last),
+                              lambda: TEXT[self.lang])
         self.sync()
         GLib.timeout_add_seconds(SYNC_EVERY, self.sync)
 
@@ -510,6 +520,7 @@ class Calendar(Popup):
     def synced_in(self, cals):
         self.syncing = False
         self.cals = cals
+        self.slot.reload()
         self.fill()
         if self.win.get_visible():
             self.refit()
@@ -527,6 +538,7 @@ class Calendar(Popup):
     def set_lang(self, lang):
         self.lang = lang
         save_lang(lang)
+        self.slot.render()
         self.fill()
         self.refit()  # Polish and English names differ in width
 

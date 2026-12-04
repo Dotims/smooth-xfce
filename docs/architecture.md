@@ -89,7 +89,7 @@ Log out and back in once afterwards so every app picks up the fonts, cursor and 
 | picom | autostart (`picom.desktop`) | blur, shadows, rounded corners, window animations |
 | xfce4-panel | the XFCE session | the floating bar; two genmon plugins run `now-playing` and `status-icons` every 2 s |
 | `quick_settings.py` | autostart, hidden (`quick-settings --daemon`) | the quick settings popup; also draws the status button image and the on-screen display, follows the sound outputs through a `pactl subscribe` child, warns when memory or disk space runs out and guards the panel's plugins |
-| `calendar_popup.py` | autostart, hidden (`calendar-popup --daemon`) | the clock popup; syncs Google calendars every 10 minutes |
+| `calendar_popup.py` | autostart, hidden (`calendar-popup --daemon`) | the clock popup; syncs Google calendars every 10 minutes and writes the next event for a second monitor's panel |
 | skippy-xd | autostart (`skippy --start-daemon`) | the `Super+Tab` overview |
 | nm-applet, blueman-applet | autostart through `after-tray` | Wi-Fi password prompts and Bluetooth pairing, hidden in the tray |
 | clipmenud | systemd user service | clipboard history for `Super+V` (300 entries, the clipboard selection only); at login it retries until the X session passes it `DISPLAY` |
@@ -157,6 +157,7 @@ of `files/config/picom/picom.conf`, and [animations.md](animations.md) explains 
 | `~/.local/state/desktop-look/lock-track` | lock screen | the track line the idle screen showed last |
 | `$XDG_RUNTIME_DIR/status-icons/` | quick settings daemon | the status button image and tooltip, and the kind of every sound output for `sound-output` |
 | `$XDG_RUNTIME_DIR/volume-osd.id` | `volume` | the notification it updates when the daemon is not running |
+| `$XDG_RUNTIME_DIR/next-event/` | calendar daemon | the next event as a genmon answer, and the coloured bars it shows (600) |
 | `~/.config/night-shift.json` | quick settings | night light on or off, and its temperature |
 | `~/.config/desktop-look/no-panel-heal`, `no-bluetooth-follow` | you | empty files that switch off the panel guard and the following of Bluetooth outputs |
 | `~/.local/state/mpv/watch_later/` | mpv | where each closed file stopped, so it reopens there |
@@ -164,8 +165,9 @@ of `files/config/picom/picom.conf`, and [animations.md](animations.md) explains 
 ## Laptop or desktop
 
 install.sh treats a machine with a battery as a laptop. A laptop gets the touchegg gestures and
-`pinch-zoom`. A desktop gets no gestures; there `--panel` adds a smaller panel with the menu, dock
-and clock on every extra monitor, and an NVIDIA card gets the composition pipeline.
+`pinch-zoom`. A desktop gets no gestures; there `--panel` adds a smaller panel with the next
+calendar event, the menu, dock and clock on every extra monitor, and an NVIDIA card gets the
+composition pipeline.
 
 Quick settings decides at runtime: an Ethernet tile when there is no Wi-Fi card, no brightness
 slider without a backlight, and the computer name and uptime instead of the battery.

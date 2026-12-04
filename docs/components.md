@@ -23,7 +23,7 @@ relative to `files/`. How the parts fit together is in [architecture.md](archite
 ## Panel
 
 Files: `xfconf/xfce4-panel.xml`, `share/panel_monitors.py`, `config/gtk-3.0/gtk.css`,
-`config/xfce4/panel/docklike-2.rc`, `bin/panel-spacer`.
+`config/xfce4/panel/docklike-2.rc`, `bin/panel-spacer`, `bin/next-event`, `share/next_event.py`.
 
 One xfce4-panel bar, 99% of the screen wide, floating 10 px above the bottom edge. From left to
 right: now playing (genmon), the Arch menu button (Whisker menu), the dock (docklike plugin), the
@@ -39,7 +39,8 @@ tray, the status button (genmon) and the clock.
   that is open on another monitor raises it instead of starting a new one.
 - With `install.sh --panel` on a machine with several monitors, `panel_monitors.py` pins the main
   panel to the primary monitor and adds a copy with the menu, dock and clock on every other one.
-  `panel-spacer` takes the place of the music slot there, so that dock is centred too.
+  The [next calendar event](#next-event) takes the place of the music slot there, and a
+  `panel-spacer` before the clock balances it, so both docks stand at the same spot.
 
 ## Now playing
 
@@ -177,6 +178,25 @@ Google calendars are optional. List them in `~/.config/desktop-look/google-calen
   a plain calendar.
 
 The secret address gives read access to the calendar: keep the file at mode 600 and out of git.
+
+### Next event
+
+The panel of a second monitor shows the next event where the main panel shows the track: a bar in
+the calendar's colour, the title, and when it is. Set like now playing, it reads as part of the
+same bar, and a click opens the calendar.
+
+- The second line says how far off it is: `14:00–16:00` later today, `10:00 · in 25 min` within
+  the hour, amber from 10 minutes before, `now · until 12:00` for the first 10 minutes. After that
+  the slot moves on to the next event, since you are in that one by then. A later day reads
+  `Tomorrow 09:00` or `Tuesday 10:15`; it looks six days ahead, so a weekday never means today.
+  The tooltip lists that day's next events.
+- Timed events only, routine calendars included: all-day events say little about the next hour.
+- The calendar daemon works it out, from the calendars it already holds, every 20 s, and writes a
+  ready genmon answer to `$XDG_RUNTIME_DIR/next-event/` (600). `next-event` only prints it, and
+  prints an empty slot when the file is older than 90 s, so a stopped daemon never leaves an old
+  time on the panel.
+- The slot keeps one width, filled by an invisible bar as in now playing, so the dock stays still
+  whether there is an event or not.
 
 ## Lock screen
 

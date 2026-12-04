@@ -38,7 +38,8 @@ screen, all in the Tokyo Night palette.
 - **Calendar**: click the clock. Weeks start on Monday, Polish public holidays are red and the next
   day off sits at the bottom. EN/PL in the corner (or the L key) switches its language. With Google
   calendars connected, days with events get a dot, the agenda lists today (or the day you click)
-  and what is coming up, and clicking an event opens that day in Google Calendar.
+  and what is coming up, and clicking an event opens that day in Google Calendar. A second
+  monitor's panel shows the next event and how soon it starts.
 - **Lock screen**: a live clock, the Spotify track and a password field with dots on every
   monitor, drawn by a small [xsecurelock](https://github.com/google/xsecurelock) module. PAM still
   checks the password, and any error in the module switches back to the stock prompt. After one
@@ -99,7 +100,7 @@ Log out and back in once afterwards. Everything is in English; only the calendar
 
 On a desktop (no battery) the script skips the touchpad gestures and the brightness slider, quick
 settings shows an Ethernet tile when there is no Wi-Fi, and `--panel` adds a menu, dock and clock
-on every extra monitor.
+on every extra monitor, with the next calendar event where the main panel shows the track.
 
 Google Calendar: in its settings open a calendar, copy *Secret address in iCal format* and put it in
 `~/.config/desktop-look/google-calendars.json` as `[{"url": "...", "account": "you@gmail.com"}]`,

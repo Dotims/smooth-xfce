@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# Pins the main panel to the primary monitor and adds a smaller copy (menu, dock, clock) on every
-# other monitor. Every panel floats GAP px above the bottom edge; xfwm4's margin_bottom keeps
-# maximized windows above it. Usage: panel_monitors.py <xfce4-panel.xml> <panel plugin rc dir>
+# Pins the main panel to the primary monitor and adds a smaller copy (next event, menu, dock, clock)
+# on every other monitor. Every panel floats GAP px above the bottom edge; xfwm4's margin_bottom
+# keeps maximized windows above it. Usage: panel_monitors.py <xfce4-panel.xml> <panel plugin rc dir>
 import os
 import re
 import subprocess
@@ -11,6 +11,9 @@ import xml.etree.ElementTree as ET
 # plugins of the main panel repeated on the other monitors: expander, menu, dock, expander, clock
 COPY = ['3', '1', '15', '2', '31', '8', '20']
 GAP = 10
+# px that the next event slot is wider than the clock; a spacer this wide before the clock keeps
+# the dock in the middle
+BALANCE = 229
 
 
 def monitors():
@@ -28,6 +31,14 @@ def prop(parent, name, typ, value=None):
     if value is not None:
         p.set('value', str(value))
     return p
+
+
+def genmon(plugins, plugin_id, command, period):
+    plugin = prop(plugins, f'plugin-{plugin_id}', 'string', 'genmon')
+    prop(plugin, 'command', 'string', os.path.expanduser('~/.local/bin/') + command)
+    prop(plugin, 'update-period', 'int', period)
+    prop(plugin, 'use-label', 'bool', 'false')
+    prop(plugin, 'enable-single-row', 'bool', 'true')
 
 
 def floating(panel, size, w, h, x, y):
@@ -65,15 +76,15 @@ def main(path, rcdir):
         prop(panel, 'output-name', 'string', name)
         floating(panel, size, w, h, x, y)
         ids = prop(panel, 'plugin-ids', 'array')
-        # an empty slot as wide as the clock keeps the dock in the middle
+        # the next calendar event where the main panel has now playing
         ET.SubElement(ids, 'value', type='int', value=str(next_id))
-        spacer = prop(plugins, f'plugin-{next_id}', 'string', 'genmon')
-        prop(spacer, 'command', 'string', os.path.expanduser('~/.local/bin/panel-spacer') + ' 80')
-        prop(spacer, 'update-period', 'int', 3600000)
-        prop(spacer, 'use-label', 'bool', 'false')
-        prop(spacer, 'enable-single-row', 'bool', 'true')
+        genmon(plugins, next_id, 'next-event', 15000)
         next_id += 1
         for old in COPY:
+            if old == '8':
+                ET.SubElement(ids, 'value', type='int', value=str(next_id))
+                genmon(plugins, next_id, f'panel-spacer {BALANCE}', 3600000)
+                next_id += 1
             ET.SubElement(ids, 'value', type='int', value=str(next_id))
             plugin = ET.fromstring(ET.tostring(by_id[old]))
             plugin.set('name', f'plugin-{next_id}')

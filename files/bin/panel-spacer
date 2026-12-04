@@ -1,3 +1,4 @@
 #!/bin/sh
-# genmon: an empty slot as wide as the clock, so the dock on a clock-only panel sits in the middle
+# genmon: an empty slot of the given width; next to the clock of a second monitor's panel it
+# balances the next event on the other side, so the dock sits in the middle
 echo "<txt> </txt><css>.genmon_value { min-width: ${1:-80}px; }</css>"
