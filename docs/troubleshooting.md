@@ -177,6 +177,34 @@ film's.
 Ghostty only honors the folder as `--working-directory`. The exo helper runs `ghostty-here`, which
 passes it.
 
+### Thunar has no Trash or misses a USB drive
+
+The trash, drives and phones come from gvfs, and an app loads gvfs when it starts. A Thunar that
+was running before gvfs was installed goes without them: `thunar -q` stops it and closes its
+windows, and the next one starts fresh. Logging out and back in does the same. If they still do
+not show, check `pacman -Q gvfs gvfs-mtp`. For a drive that does not mount by itself, open
+`thunar-volman-settings` and turn on mounting removable drives when they are plugged in.
+
+### Videos have no thumbnails
+
+Thunar asks tumbler for thumbnails, and tumbler hands videos to ffmpegthumbnailer: check
+`pacman -Q ffmpegthumbnailer`, and that Thunar's Preferences, Display, Show thumbnails is not
+Never. A video that failed once, for example before ffmpegthumbnailer was there, is remembered and
+not tried again. Delete the failures and stop tumbler; D-Bus starts it again when Thunar next asks:
+
+```sh
+rm -rf ~/.cache/thumbnails/fail
+pkill -x tumblerd
+```
+
+### Ctrl+R is the old history search
+
+`shell.bash` sets up fzf when a terminal starts, so a terminal opened before keeps bash's own
+search: open a new one. If a new one has it too, check `command -v fzf` and that the last lines of
+`~/.bashrc` source `~/.local/share/desktop-look/shell.bash`. The same goes for `z`, `ll` and the
+long history. Close the terminals that were open before as well: each still keeps bash's default
+of 500 commands and, when it exits, cuts the history file down to its own last 500.
+
 ### Handy crashes at login
 
 Handy rewrites its own autostart entry to a binary that only works inside `AppRun`. install.sh

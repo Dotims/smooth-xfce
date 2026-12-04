@@ -38,20 +38,23 @@ Home paths are stored as `@HOME@` in `files/`; install.sh writes the real one ba
 
 1. Renders a temporary copy of `files/` with your home path and looks for a battery to tell a
    laptop from a desktop.
-2. Installs the packages with pacman (touchegg and brightnessctl only on a laptop).
+2. Installs the packages with pacman, among them the terminal tools (fzf, zoxide, eza, bat, fd,
+   man-db) and gvfs, gvfs-mtp and ffmpegthumbnailer for Thunar (touchegg and brightnessctl only on
+   a laptop).
 3. Backs up every file it is about to replace, plus dumps of the xfconf channels it changes and
    `mimeapps.list`, to `~/.config/desktop-look-backup-<date>`.
 4. Copies the files into place, makes Ghostty XFCE's terminal, builds `pinch-zoom` on a laptop,
    hides other autostart entries that start picom, clones the Qogir and WhiteSur icon themes from
    GitHub when they are missing, builds the WhiteSur-Night overlay (over WhiteSur-dark in
-   `~/.local/share/icons` or `/usr/share/icons`) and adds Starship to
-   `~/.bashrc`. Downloads the pinned uosc release and thumbfast script into `~/.config/mpv/` and
-   makes mpv the default app for video and audio, Ristretto for pictures, Mousepad for text and an
-   installed code editor for source files.
+   `~/.local/share/icons` or `/usr/share/icons`) and adds Starship and a line that sources
+   `shell.bash` to `~/.bashrc`. Downloads the pinned uosc release and thumbfast script into
+   `~/.config/mpv/` and makes mpv the default app for video and audio, Ristretto for pictures,
+   Mousepad for text and an installed code editor for source files.
 5. Applies `files/xfconf/settings.txt`, creating missing properties with a guessed type, and sets
    the wallpaper on every monitor and workspace.
-6. Sets three workspaces (Work, Study, Personal) and enables touchegg on a laptop and the clipmenud
-   user service.
+6. Sets three workspaces (Work, Study, Personal) and enables touchegg on a laptop, the clipmenud
+   user service and `paccache.timer`, which trims pacman's package cache every week to the last
+   three versions of each package.
 7. Installs the LightDM greeter config and background (sudo) and renders the lock background.
 8. On an NVIDIA desktop installs `30-nvidia.conf` and switches the composition pipeline on at once.
 9. Removes xfwm4's own `Super+Tab` binding so the overview shortcut wins.

@@ -48,7 +48,8 @@ screen, all in the Tokyo Night palette.
 - **Launcher**: rofi in a Spotlight style with tabs for apps, windows, files, a calculator and emoji.
 - **Terminal**: Ghostty in Tokyo Night with JetBrains Mono. Tabs sit in the title bar with a + button
   and open in the current folder. A Starship prompt, fastfetch and btop use the same colors, and the
-  drop-down terminal stays xfce4-terminal.
+  drop-down terminal stays xfce4-terminal. `Ctrl+R` searches 100 000 commands of history as you
+  type, `z` jumps to a folder you use often and `ll` lists with icons and git state.
 - **Video player**: mpv opens every video and audio file, with the [uosc](https://github.com/tomasklaen/uosc)
   controls in Tokyo Night colors and frame previews over the timeline from
   [thumbfast](https://github.com/po5/thumbfast). The mouse wheel, the arrow keys or the slider on the
@@ -57,7 +58,8 @@ screen, all in the Tokyo Night palette.
   the file load by themselves and links play through yt-dlp.
 - **Tools**: copy the text out of any piece of the screen, pick a colour from it, send a window to
   the other monitor. Pictures open in an image viewer, text in an editor and code in the code
-  editor, where each used to land in whichever browser claimed the format.
+  editor, where each used to land in whichever browser claimed the format. Thunar shows the Trash,
+  USB drives and phones, mounts a drive when it is plugged in and draws thumbnails for videos.
 - **Login and boot**: LightDM greeter, GRUB theme and Plymouth splash.
 
 ## Shortcuts

@@ -25,6 +25,14 @@ Notable changes, newest first, by the date they landed on `main`.
   editor for source files ([components](docs/components.md#files-icons-and-fonts)).
 - The panel of a second monitor shows the next calendar event where the main panel shows the
   track, with how soon it starts ([components](docs/components.md#next-event)).
+- The terminal searches the history with fzf on `Ctrl+R`, puts a file on the line with `Ctrl+T`
+  and goes into a folder with `Alt+C`. `z` jumps to a folder you use often, `ll`, `la` and `lt`
+  list with eza, bat colours man pages and the history keeps 100 000 commands
+  ([components](docs/components.md#terminal)).
+- Thunar shows the Trash, USB drives and phones, mounts a drive when it is plugged in and draws
+  thumbnails for videos ([components](docs/components.md#files-icons-and-fonts)).
+- install.sh enables `paccache.timer`, which trims pacman's package cache every week to the last
+  three versions of each package ([architecture](docs/architecture.md#installsh)).
 - Troubleshooting explains a status button that drops out of the panel and how to put it back
   ([troubleshooting](docs/troubleshooting.md#the-status-button-is-gone)).
 

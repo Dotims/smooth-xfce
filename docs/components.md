@@ -263,7 +263,7 @@ Files: `themes/themes.tar.gz` (Qogir-Dark-Night), `config/gtk-3.0/gtk.css`,
 
 Files: `config/ghostty/config`, `config/ghostty/tabs.css`, `bin/ghostty-here`,
 `share/ghostty-helper.desktop`, `config/starship.toml`, `config/fastfetch/config.jsonc`,
-`config/btop/btop.conf`.
+`config/btop/btop.conf`, `share/shell.bash`.
 
 - Ghostty (`Super+T`) in Tokyo Night with JetBrains Mono Nerd Font 12. Tabs live in the title bar
   with a + button; `tabs.css` dims inactive tabs and puts the active one on a navy pill. New tabs
@@ -273,6 +273,22 @@ Files: `config/ghostty/config`, `config/ghostty/tabs.css`, `bin/ghostty-here`,
 - The drop-down terminal (`` Super+` ``) stays xfce4-terminal in the same colors. It slides in by
   itself in 140 ms.
 - Starship, fastfetch and btop use the same palette.
+
+`shell.bash` adds to bash through one line that install.sh appends to `~/.bashrc`, so the rest of
+that file stays yours:
+
+- History: 100 000 commands with the time each one ran, written to the file after every command
+  (`history -a` in `PROMPT_COMMAND`), so a terminal opened later already has what the others ran.
+- fzf: `Ctrl+R` searches the history as you type, `Ctrl+T` puts a file path on the command line
+  and `Alt+C` goes into a folder below the current one. fd lists the files, hidden ones included
+  and `.git` left out, and bat previews them. The colours are Tokyo Night.
+- zoxide: `z part` goes to the most used folder whose path matches, `zi` picks one from a list.
+  Every folder you `cd` into counts.
+- eza: `ll`, `la` (hidden files too) and `lt` (a tree two levels deep) list with icons and git
+  state. `ls`, `cd` and `cat` are unchanged, so habits and scripts keep working.
+- bat uses the terminal's own palette (`BAT_THEME=ansi`) and colours man pages (`MANPAGER`).
+  install.sh brings man-db and man-pages along.
+- Every tool is optional: without it, its part is left out.
 
 ## Files, icons and fonts
 
@@ -295,6 +311,13 @@ Files: `config/gtk-3.0/gtk.css`, `bin/make-icon-overlay`, `config/fontconfig/fon
   VSCodium when one is installed. A `.ts` file counts as a Qt translation and a `.tsx` file as a
   Tiled tileset in the MIME database, so those two types go to the code editor as well. Video and
   audio belong to [mpv](#video-player).
+- Thunar shows the Trash, USB drives and phones in its side pane: gvfs gives GTK apps the trash
+  and removable drives, gvfs-mtp phones over MTP. thunar-volman mounts a drive when it is plugged
+  in and a disc when it is inserted, without opening a window (`automount-drives` and
+  `automount-media` in `settings.txt`).
+- Videos get thumbnails: Thunar asks tumbler, the thumbnail service, and tumbler hands videos to
+  ffmpegthumbnailer. A file whose thumbnail failed once is remembered in `~/.cache/thumbnails/fail`
+  and not tried again; deleting that folder makes tumbler try them all again.
 
 ## Notifications and on-screen labels
 
