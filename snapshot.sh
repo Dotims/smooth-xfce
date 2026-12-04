@@ -62,6 +62,8 @@ dump() { xfconf-query -c "$1" -p "$2" 2>/dev/null; }
   echo "xfce4-panel|/plugins/plugin-1/button-icon|$(dump xfce4-panel /plugins/plugin-1/button-icon)"
   for p in $(xfconf-query -c xfce4-panel -l | grep '^/plugins/plugin-8/'); do echo "xfce4-panel|$p|$(dump xfce4-panel $p)"; done
   for p in /last-menubar-visible /last-details-view-zoom-level; do echo "thunar|$p|$(dump thunar $p)"; done
+  # plugged-in drives and media mount by themselves, without opening a window
+  for p in /automount-drives/enabled /automount-media/enabled; do echo "thunar-volman|$p|$(dump thunar-volman $p)"; done
   echo "xfce4-notifyd|/theme|$(dump xfce4-notifyd /theme)"
   echo "xfce4-keyboard-shortcuts|/commands/custom/<Super>space|$(dump xfce4-keyboard-shortcuts '/commands/custom/<Super>space')"
   # every custom shortcut (commands + window manager), so new ones travel too

@@ -21,7 +21,7 @@ sudo pacman -S --needed --noconfirm picom rofi starship ghostty xsecurelock inte
   rofi-emoji rofi-calc playerctl wmctrl clipmenu xfce4-genmon-plugin xclip python-gobject python-cairo \
   fastfetch btop redshift network-manager-applet python-icalendar python-recurring-ical-events mpv unzip \
   yt-dlp ristretto mousepad xfce4-screenshooter tesseract tesseract-data-eng xcolor \
-  fzf zoxide eza bat fd man-db man-pages \
+  fzf zoxide eza bat fd man-db man-pages gvfs gvfs-mtp ffmpegthumbnailer pacman-contrib \
   ${LAPTOP:+touchegg brightnessctl}
 pacman -Q bibata-cursor-theme-bin >/dev/null 2>&1 || pacman -Q bibata-cursor-theme >/dev/null 2>&1 || \
   echo "!! install bibata-cursor-theme-bin from AUR for the cursor"
@@ -119,12 +119,14 @@ done < "$F/xfconf/settings.txt"
 for k in $(xfconf-query -c xfce4-desktop -l | grep last-image); do
   xfconf-query -c xfce4-desktop -p "$k" -s "$HOME/Pictures/Wallpapers/snowy-forest-night.jpg"; done
 
-echo "==> workspaces, gestures, clipboard history"
+echo "==> workspaces, gestures, clipboard history, package cache"
 xfconf-query -c xfwm4 -p /general/workspace_count -s 3
 xfconf-query -c xfwm4 -p /general/workspace_names -n -t string -t string -t string -s Work -s Study -s Personal 2>/dev/null || \
   xfconf-query -c xfwm4 -p /general/workspace_names -t string -t string -t string -s Work -s Study -s Personal
 [ -n "$LAPTOP" ] && sudo systemctl enable --now touchegg.service
 systemctl --user daemon-reload && systemctl --user enable --now clipmenud.service
+# pacman keeps every version it ever downloaded; paccache trims that weekly to the last three
+sudo systemctl enable --now paccache.timer
 
 echo "==> login screen + lock background"
 sudo install -D -m 644 "$F/system/login-bg.png" /usr/share/backgrounds/radek/login-bg.png
