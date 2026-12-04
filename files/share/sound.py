@@ -13,6 +13,7 @@ APP_SINK, APP_SINK_PART = 'desktop-look.app', 'desktop-look.app-part'
 HEADPHONES = re.compile(r'head(phone|set)|ear(bud|phone)|airpods|\bbuds\b')
 # a Bluetooth device that changes its profile drops its output and brings it back within seconds
 BT_GRACE = 10
+BT_OFF = os.path.expanduser('~/.config/desktop-look/no-bluetooth-follow')
 # pactl ignores SIGPIPE and would outlive this daemon; the shell around it waits on a pipe that only
 # closes when the daemon is gone, however it went, and then ends pactl
 LISTEN = 'exec 3>&1 >/dev/null; pactl subscribe >&3 3>&- & exec 3>&-; read _; kill $! 2>/dev/null'
@@ -175,7 +176,7 @@ class Sound:
                     GLib.timeout_add_seconds(BT_GRACE, self.give_back, address, previous)
             for address in here.keys() - self.bluetooth.keys():
                 fresh = now - self.left.get(address, -BT_GRACE) >= BT_GRACE
-                if fresh and here[address] != self.name:
+                if fresh and here[address] != self.name and not os.path.exists(BT_OFF):
                     self.before[address] = self.name
                     sh(['pactl', 'set-default-sink', here[address]])
         self.bluetooth = here

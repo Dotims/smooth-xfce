@@ -17,6 +17,7 @@ GTK CSS or Cairo and are listed at the [end](#other-motion).
 | Drop-down terminal | short fade (0.1 s); xfce4-terminal slides it in itself | fade (0.08 s) |
 | Launcher (rofi) | zoom from 96% (0.13 s) | zoom to 98% (0.09 s) |
 | Notifications | slide in (0.18 s) | shrink to 96% (0.14 s) |
+| On-screen display (volume, workspace name) | fade (0.08 s) | fade (0.2 s) |
 | Screenshot tools | none | none |
 
 Terminals and file managers are recognised by their window class:
@@ -49,7 +50,9 @@ matching rule that defines it wins. The rules are ordered with that in mind:
 5. The Alt+Tab switcher (class `Xfwm4`) and skippy-xd keep a plain zoom.
 6. The panel popups have their own scripts: every `Panel-popup` window (quick settings, calendar)
    and the `menu` and `normal` windows of `Wrapper-2.0` (the app menu, the dock's window list).
-   Rofi and notifications have their own too.
+   Rofi and notifications have their own too. The on-screen display is a `Panel-popup` window of
+   type notification, so a later rule, matched by its role `osd`, replaces both with a fade: a
+   held volume key shows it again and again, and anything that moved would jump.
 7. The screenshot tools claim all four triggers with a script that does nothing.
 
 So a terminal switches on like a CRT when it opens and still gets the calm app zoom when it is
@@ -167,6 +170,7 @@ All of these hold for picom 13 and came up while building the animations.
 | Panel buttons | the hover fill fades in and out (140 to 160 ms) | `gtk.css` |
 | Now playing | a new track fades in (380 ms) and its cover pops from 60% (420 ms); pause shrinks the cover to 82% and dims everything to half | CSS printed by `bin/now-playing` |
 | Quick settings | lists slide open in 150 ms and the window follows on every frame | `quick_settings.py`, `popup.py` |
+| On-screen display | the volume bar eases to each new level in about 0.1 s and can be redirected mid-way, so a held key reads as one motion | `osd.py` |
 | Lock screen | a wrong password shakes the pill for 0.45 s | `lockscreen.py` |
 | Super+Tab | skippy-xd animates for 180 ms at 120 fps | `skippy-xd.rc` |
 | Drop-down terminal | slides in over 140 ms | xfconf `xfce4-terminal` `/dropdown-animation-time` |

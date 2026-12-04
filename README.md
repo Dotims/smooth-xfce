@@ -27,11 +27,14 @@ screen, all in the Tokyo Night palette.
 - **Panel**: a rounded glass bar floating above the screen edge. The dock sits in the middle with
   the Arch menu button and dot indicators (hovering a running app shows its windows as thumbnails),
   the Spotify cover, title and artist on the left (click pauses; the cover shrinks and dims), the
-  tray, one status button for Wi-Fi, Bluetooth, volume and battery and the clock on the right.
+  tray, one status button for Wi-Fi, Bluetooth, sound and battery and the clock on the right. The
+  button comes back by itself if the panel ever drops it.
 - **Quick settings**: click the status button. Tiles for Wi-Fi, Bluetooth, do not disturb and
   night light, network and device lists, sliders for volume (with the output picker and a per-app
   mixer), warmth and brightness, plus buttons for settings, lock, screen off and power. Volume keys
-  show an on-screen bar.
+  show a bar low on the screen. The sound moves to a Bluetooth speaker or headphones when they
+  connect, and the button shows where it goes. A warning comes up before memory, `/tmp` or the disk
+  runs out.
 - **Calendar**: click the clock. Weeks start on Monday, Polish public holidays are red and the next
   day off sits at the bottom. EN/PL in the corner (or the L key) switches its language. With Google
   calendars connected, days with events get a dot, the agenda lists today (or the day you click)

@@ -63,11 +63,14 @@ skip tracks.
 ## Status button and quick settings
 
 Files: `bin/status-icons`, `share/status_bar.py`, `bin/quick-settings`, `share/quick_settings.py`,
-`share/popup.py`, `bin/volume`.
+`share/popup.py`, `share/sound.py`, `share/resources.py`, `share/panel_heal.py`, `bin/panel-heal`,
+`bin/volume`, `bin/sound-output`.
 
 The status button is a single image: Wi-Fi (or a wired icon), Bluetooth while a device is
-connected, volume, and a battery with the level drawn inside it. The icons are Adwaita's filled
-symbolic ones, which stay soft at 16 px, with Qogir as the fallback.
+connected, the sound, and a battery with the level drawn inside it. The sound icon says where the
+sound goes: headphones, a display, or a speaker whose waves show the level. Muted wins over all
+three. A warning triangle joins them while memory, `/tmp` or a disk is about to run out. The icons
+are Adwaita's filled symbolic ones, which stay soft at 16 px, with Qogir as the fallback.
 
 Clicking it opens quick settings:
 
@@ -92,8 +95,60 @@ Lists slide open under their tile, and the window resizes with them on every fra
 bottom edge stays on the panel. `QUICK_SETTINGS_DEMO=1` fills everything with sample values for
 screenshots.
 
-The volume keys run `volume up|down|mute|mic`. It changes the level with pactl, capped at 100%, and
-shows one notification with a bar that updates in place.
+The daemon applies the saved night light again when it starts and when a monitor comes back; nothing
+else restores the warmth after a login.
+
+### Sound
+
+`sound.py` keeps one `pactl subscribe` running and reads the level or the outputs again when an
+event names a sink, a card or the server. The status button follows a change at once and nothing
+polls.
+
+- **Kind of output.** Headphones when the name, description or active port says so (headphone,
+  headset, earbuds, AirPods), and for a USB card that also has a microphone. A display for HDMI and
+  DisplayPort. Everything else is a speaker. A virtual sink such as an equalizer counts as the
+  device it plays into, found through `node.link-group`.
+- **Bluetooth.** An output of a Bluetooth device that was not there a moment ago becomes the
+  default, so a speaker or headphones take the sound over when they connect. The output from before
+  is remembered. When the device leaves for good while it was playing, the sound goes back there,
+  unless you picked another output yourself in the meantime (WirePlumber's
+  `default.configured.audio.sink` then no longer names the device). A device that changes its
+  profile drops its output and brings it back within seconds, so 10 s of grace keep that from
+  counting as leaving or connecting. An empty `~/.config/desktop-look/no-bluetooth-follow` switches
+  the following off.
+- **Picking an output.** `Super+O` runs `sound-output`: the outputs in the launcher with the
+  current one selected. The mixer's per-app sinks are left out. The icons come from
+  `$XDG_RUNTIME_DIR/status-icons/outputs`, where the daemon writes each output's kind.
+- **Volume keys.** `volume up|down|mute|mic` changes the level with pactl and asks the daemon to
+  show it [on screen](#notifications-and-on-screen-labels). `up` stops at 100% and leaves a level
+  that was set higher elsewhere alone. Without the daemon it falls back to one notification that
+  updates in place.
+
+### Warnings
+
+`resources.py` looks every 10 s at what makes a desktop fall over without a word:
+
+| What | Warns | All clear |
+| --- | --- | --- |
+| `/tmp`, when it is a filesystem of its own | 85% used | below 75% |
+| `/` and the disk under your home | 95% used | below 92% |
+| Memory | tasks waited for memory during 20% of the last 10 s, twice in a row (the kernel's pressure figure), or under 5% of RAM is available with under 10% of swap free | pressure under 5% for a minute |
+
+One incident gives one notification, critical so that it stays on screen and passes Do Not
+Disturb. It names the biggest users: the three largest entries of a `/tmp` kept in memory, or the
+three programs holding the most memory. The status button carries the triangle until the incident
+is over, and its tooltip says which one it is.
+
+### Panel guard
+
+xfce4-panel deletes a plugin from its config when its "plugin left the panel" dialog gets any
+answer but Execute. `panel_heal.py` puts the status button and now playing back: it finds the main
+panel (the one with the tray), writes the plugin's properties, adds its id after the tray (now
+playing goes first on the panel) and restarts the panel. The daemon checks 15 s after it starts,
+5 s after any change to the panel's plugin lists (xfconf's `PropertyChanged` signal) and every
+10 minutes. It repairs at most once in 10 minutes and three times per run, so a plugin that keeps
+crashing does not bring its dialog back forever. `panel-heal` runs one repair by hand, and an empty
+`~/.config/desktop-look/no-panel-heal` switches all of it off.
 
 ## Calendar
 
@@ -165,7 +220,7 @@ or shutting down) and the clipboard history (`Super+V`, clipmenu).
 ## Windows and workspaces
 
 Files: `themes/themes.tar.gz` (Qogir-Dark-Night), `config/gtk-3.0/gtk.css`,
-`config/skippy-xd/skippy-xd.rc`, `bin/skippy`, `bin/grid-windows`, `bin/ws`, `share/osd.py`.
+`config/skippy-xd/skippy-xd.rc`, `bin/skippy`, `bin/grid-windows`, `bin/ws`, `bin/osd`.
 
 - xfwm4 draws the Qogir-Dark-Night frame with minimize, maximize and close only. Its own compositor
   is off; picom does the blur, shadows, corners and [animations](animations.md).
@@ -178,7 +233,7 @@ Files: `themes/themes.tar.gz` (Qogir-Dark-Night), `config/gtk-3.0/gtk.css`,
   grid with 10 px gaps. `Super+U`, `I`, `J`, `K` tile a window to a corner and `Super+Left` and
   `Right` to a half.
 - Three workspaces: Work, Study and Personal. `ws` switches between them or moves a window, and
-  shows the workspace name with `osd.py`.
+  shows the workspace name with `osd`.
 
 ## Terminal
 
@@ -215,8 +270,11 @@ Files: `config/gtk-3.0/gtk.css`, `bin/make-icon-overlay`, `config/fontconfig/fon
 
 - xfce4-notifyd uses the Night-Glass theme from `themes/themes.tar.gz`. picom gives notifications
   12 px corners and a short slide in.
-- `share/osd.py "Text" [seconds]` shows a short glass label low in the middle of the screen. `ws`
-  uses it for workspace names and `clipboard-menu` for "Copied".
+- The on-screen display (`share/osd.py`) is a window of the quick settings daemon, so it is ready
+  the moment a key asks for it: a glass label low in the middle of the primary monitor. It shows
+  the volume as a bar with the number, the microphone state, the output the sound has just moved
+  to, and plain text. `osd "Text"` shows a label for 0.9 s; `ws` uses it for workspace names and
+  `clipboard-menu` for "Copied". Clicks pass through it.
 
 ## Cheat sheet
 

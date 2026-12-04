@@ -70,7 +70,16 @@ No Wi-Fi, Bluetooth and volume icons by the clock, so no volume slider, output p
 Light either. The scripts and the quick settings daemon still run, but plugin 24 has dropped out of
 the panel's config. xfce4-panel deletes a plugin for good when its "Plugin unexpectedly left the
 panel" dialog gets any answer but Execute, and Remove in the plugin's right-click menu does the
-same. If `xfconf-query -c xfce4-panel -p /panels/panel-1/plugin-ids` has no 24, run
+same. The dialog comes up when a plugin restarts more than once within a minute. Here that happened
+while video renders had filled `/tmp`, which lives in memory: the button's process aborted five
+times in three minutes, and the panel, the session manager and the desktop with it.
+
+The quick settings daemon now puts the button back by itself, see
+[Panel guard](components.md#panel-guard), and warns before `/tmp` is full. `panel-heal` does one
+repair by hand. If the button stays away, look for `~/.config/desktop-look/no-panel-heal`, and
+check that the daemon runs (`pgrep -f quick_settings.py`).
+
+By hand: if `xfconf-query -c xfce4-panel -p /panels/panel-1/plugin-ids` has no 24, run
 `install.sh --panel` for the whole layout, or add only the button (the id order is panel-1 in
 `files/xfconf/xfce4-panel.xml`):
 
@@ -86,6 +95,12 @@ q -p /panels/panel-1/plugin-ids -rR
 q -p /panels/panel-1/plugin-ids -n -a $(for i in 23 3 1 15 2 31 6 24 7 8 20; do printf -- '-t int -s %s ' $i; done)
 xfce4-panel -r
 ```
+
+### The sound moved to a device I did not pick
+
+A Bluetooth speaker or headphones take the sound over when they connect, and give it back when they
+leave. `Super+O` picks another output at any time. To switch the following off, create an empty
+`~/.config/desktop-look/no-bluetooth-follow`.
 
 ### Tray icons look old-style or ignore the hidden list
 

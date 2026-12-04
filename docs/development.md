@@ -20,7 +20,7 @@ repository and these docs in step.
 | picom | `pkill -USR1 -x picom` re-reads the config in the same process |
 | The panel, and gtk.css for the panel | `xfce4-panel -r` |
 | gtk.css for other apps | restart the app |
-| Quick settings, calendar | `pkill -f '^python3 [^ ]*desktop-look/(calendar_popup\|quick_settings).py'`, then `quick-settings --daemon` and `calendar-popup --daemon` |
+| Quick settings, calendar, and what the quick settings daemon hosts (status button, on-screen display, sound, warnings, panel guard) | `pkill -f '^python3 [^ ]*desktop-look/(calendar_popup\|quick_settings).py'`, then `quick-settings --daemon` and `calendar-popup --daemon` |
 | genmon scripts (`now-playing`, `status-icons`) | picked up on their next run, within 2 s |
 | Ghostty | `Ctrl+Shift+,` reloads its config |
 | rofi, Starship, the cheat sheet | the next launch reads the new file |
@@ -47,6 +47,12 @@ unusable. Try such changes on a hidden X server first.
   [troubleshooting.md](troubleshooting.md#gtk-apps-crash-after-a-test-session) has the repair.
 - A picom started on the test display shows up in `pgrep -x picom` next to yours. Before
   signalling one, check its `/proc/<pid>/environ` for the right `DISPLAY`.
+- The test session has no sound server. `PULSE_SERVER=unix:/run/user/$UID/pulse/native` lets
+  `pactl` in it reach the real one. Only read through it: a volume change there is a volume change
+  in your headphones.
+- A panel started on the test display stays invisible, and starts no plugins, while its
+  `output-name` names a monitor that display lacks. Set it to the test screen's output, which
+  `xrandr` calls `screen`.
 - Record the test display with
   `ffmpeg -nostdin -f x11grab -framerate 60 -video_size 1920x1080 -i :57 ...`. Without `-nostdin`,
   an ffmpeg running in the background corrupts the file.

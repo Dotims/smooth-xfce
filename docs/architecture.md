@@ -87,7 +87,7 @@ Log out and back in once afterwards so every app picks up the fonts, cursor and 
 | --- | --- | --- |
 | picom | autostart (`picom.desktop`) | blur, shadows, rounded corners, window animations |
 | xfce4-panel | the XFCE session | the floating bar; two genmon plugins run `now-playing` and `status-icons` every 2 s |
-| `quick_settings.py` | autostart, hidden (`quick-settings --daemon`) | the quick settings popup; also draws the status button image |
+| `quick_settings.py` | autostart, hidden (`quick-settings --daemon`) | the quick settings popup; also draws the status button image and the on-screen display, follows the sound outputs through a `pactl subscribe` child, warns when memory or disk space runs out and guards the panel's plugins |
 | `calendar_popup.py` | autostart, hidden (`calendar-popup --daemon`) | the clock popup; syncs Google calendars every 10 minutes |
 | skippy-xd | autostart (`skippy --start-daemon`) | the `Super+Tab` overview |
 | nm-applet, blueman-applet | autostart through `after-tray` | Wi-Fi password prompts and Bluetooth pairing, hidden in the tray |
@@ -95,16 +95,31 @@ Log out and back in once afterwards so every app picks up the fonts, cursor and 
 | touchegg, pinch-zoom | laptops only | touchpad gestures, smooth pinch zoom in Chrome |
 
 Everything else starts on demand from a shortcut or a click: `lock-now`, rofi, `ws`,
-`grid-windows`, `cheatsheet`, `volume`, `clipboard-menu`, `osd.py`.
+`grid-windows`, `cheatsheet`, `volume`, `clipboard-menu`, `osd`, `sound-output`, `panel-heal`.
 
 ## How the parts talk to each other
 
-**Status button.** `status_bar.py` runs inside the quick settings daemon. It polls the volume every
-2 s and Bluetooth every 6 s, draws the button as one PNG and writes it, with a tooltip, to
-`$XDG_RUNTIME_DIR/status-icons/`. The genmon plugin runs `status-icons` every 2 s, which only
-prints that file; a click runs `quick-settings`. Drawing in a long-running process keeps genmon
-from spawning anything heavy. `status-icons` must never start the daemon itself: the daemon would
-inherit genmon's pipes and genmon would wait forever.
+**Status button.** `status_bar.py` runs inside the quick settings daemon. `sound.py` hands it the
+level and the kind of output whenever `pactl subscribe` reports a change, `resources.py` the
+warnings, and it polls Bluetooth every 6 s and Wi-Fi and the battery every 4 s. It draws the button
+as one PNG and writes it, with a tooltip, to `$XDG_RUNTIME_DIR/status-icons/`. The genmon plugin
+runs `status-icons` every 2 s, which only prints that file; a click runs `quick-settings`. Drawing
+in a long-running process keeps genmon from spawning anything heavy. `status-icons` must never
+start the daemon itself: the daemon would inherit genmon's pipes and genmon would wait forever.
+
+**On-screen display.** `volume` and `osd` call `org.freedesktop.Application.ActivateAction` on
+`dev.dotims.QuickSettings` with the action `volume`, `mic` or `osd` (one string, the text). The
+daemon reads the level and shows its ready window, which takes a few milliseconds where starting a
+Python program per key press took a fifth of a second. The daemon shows the same label by itself
+when the sound moves to another output.
+
+**Sound events.** pactl ignores SIGPIPE, so a `pactl subscribe` would outlive a daemon that was
+killed. The daemon starts it under a small shell that waits on a pipe from the daemon; the pipe
+closes when the daemon is gone, however it went, and the shell ends pactl.
+
+**Panel guard.** `panel_heal.py` talks to xfconfd over D-Bus without ever starting it, and does
+nothing while the panel is not running, so it stays out of the way of `install.sh --panel`, which
+stops both on purpose.
 
 **Popups.** `quick-settings` and `calendar-popup` call `org.freedesktop.Application.Activate` on
 `dev.dotims.QuickSettings` or `dev.dotims.Calendar` over the session bus, and start the Python
@@ -137,9 +152,10 @@ of `files/config/picom/picom.conf`, and [animations.md](animations.md) explains 
 | `~/.cache/lock-bg.png` | `lock-bg-make` | the blurred, darkened wallpaper behind the lock screen |
 | `~/.local/state/desktop-look/unlock-key` | lock screen | length, salt and scrypt digest of the last accepted password (600) |
 | `~/.local/state/desktop-look/lock-track` | lock screen | the track line the idle screen showed last |
-| `$XDG_RUNTIME_DIR/status-icons/` | quick settings daemon | the status button image and tooltip |
-| `$XDG_RUNTIME_DIR/volume-osd.id` | `volume` | the notification that the volume bar keeps updating |
+| `$XDG_RUNTIME_DIR/status-icons/` | quick settings daemon | the status button image and tooltip, and the kind of every sound output for `sound-output` |
+| `$XDG_RUNTIME_DIR/volume-osd.id` | `volume` | the notification it updates when the daemon is not running |
 | `~/.config/night-shift.json` | quick settings | night light on or off, and its temperature |
+| `~/.config/desktop-look/no-panel-heal`, `no-bluetooth-follow` | you | empty files that switch off the panel guard and the following of Bluetooth outputs |
 | `~/.local/state/mpv/watch_later/` | mpv | where each closed file stopped, so it reopens there |
 
 ## Laptop or desktop
