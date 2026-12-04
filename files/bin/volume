@@ -1,22 +1,28 @@
 #!/bin/bash
-# Volume and mic keys with an on-screen bar (the pulseaudio panel plugin used to do this).
+# Volume and mic keys: volume up|down|mute|mic. The quick settings daemon shows the level on screen.
+level() { pactl get-sink-volume @DEFAULT_SINK@ | grep -o '[0-9]*%' | head -1 | tr -d %; }
 case $1 in
-  up)   pactl set-sink-mute @DEFAULT_SINK@ 0; pactl set-sink-volume @DEFAULT_SINK@ +5% ;;
+  up)   pactl set-sink-mute @DEFAULT_SINK@ 0
+        # stops at 100%; a level set higher somewhere else is left alone
+        v=$(level); [ "${v:-100}" -lt 100 ] && pactl set-sink-volume @DEFAULT_SINK@ "$(( v > 95 ? 100 : v + 5 ))%" ;;
   down) pactl set-sink-volume @DEFAULT_SINK@ -5% ;;
   mute) pactl set-sink-mute @DEFAULT_SINK@ toggle ;;
   mic)  pactl set-source-mute @DEFAULT_SOURCE@ toggle ;;
+  *)    echo "usage: volume up|down|mute|mic" >&2; exit 1 ;;
 esac
-vol=$(pactl get-sink-volume @DEFAULT_SINK@ | grep -o '[0-9]*%' | head -1 | tr -d %)
-[ "${vol:-0}" -gt 100 ] && pactl set-sink-volume @DEFAULT_SINK@ 100% && vol=100
+[ "$1" = mic ] && action=mic || action=volume
+gdbus call --session --dest dev.dotims.QuickSettings --object-path /dev/dotims/QuickSettings \
+  --method org.freedesktop.Application.ActivateAction "$action" '[]' '{}' >/dev/null 2>&1 && exit
+# without the daemon: one notification that updates in place
 if [ "$1" = mic ]; then
   pactl get-source-mute @DEFAULT_SOURCE@ | grep -q yes && body="Microphone muted" || body="Microphone on"
   icon=microphone-sensitivity-high-symbolic; title=Microphone; hint=()
 else
+  vol=$(level)
   pactl get-sink-mute @DEFAULT_SINK@ | grep -q yes && { icon=audio-volume-muted-symbolic; body="Muted"; } \
     || { icon=audio-volume-high-symbolic; body="$vol%"; }
   title="Volume"; hint=(-h "int:value:$vol")
 fi
-# reuse one notification so repeated presses update the same bar
 idf="${XDG_RUNTIME_DIR:-/tmp}/volume-osd.id"
 id=$(cat "$idf" 2>/dev/null)
 notify-send -a "$title" -i "$icon" -t 1500 "${hint[@]}" ${id:+-r "$id"} -p "$title" "$body" > "$idf"

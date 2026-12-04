@@ -1,5 +1,5 @@
-# Draws the panel status button (Wi-Fi, Bluetooth, volume, battery) as one image for genmon.
-# Runs inside the quick settings daemon; `status-icons` only prints the latest file.
+# Draws the panel status button (a warning mark, Wi-Fi, Bluetooth, sound, battery) as one image for
+# genmon. Runs inside the quick settings daemon; `status-icons` only prints the latest file.
 import math
 import os
 
@@ -16,6 +16,7 @@ HEIGHT, ICON, GAP, BW = 24, 16, 13, 29
 WHITE = (0.91, 0.93, 0.98)
 RED = (0xf7 / 255, 0x76 / 255, 0x8e / 255)
 GREEN = (0x9e / 255, 0xce / 255, 0x6a / 255)
+AMBER = (0xe0 / 255, 0xaf / 255, 0x68 / 255)
 NAVY = (0x10 / 255, 0x11 / 255, 0x18 / 255)
 BAT = '/sys/class/power_supply/BAT0'
 NET = '/sys/class/net'
@@ -55,10 +56,11 @@ class StatusBar:
         self.state = {}
         self.last = None
         self.cache = {}
-        self.volume = (50, False)
+        self.sound = (50, False, 'speaker', '')
+        self.alerts = []
         self.bt = False
-        self.poll()
-        GLib.timeout_add_seconds(2, self.poll)
+        # the first image waits for the first sound reading; Wi-Fi and the battery have no events
+        GLib.timeout_add_seconds(4, lambda: self.update() or True)
         GLib.timeout_add_seconds(6, self.poll_bt)
         self.poll_bt()
 
@@ -79,14 +81,12 @@ class StatusBar:
             done(out or '')
         proc.communicate_utf8_async(None, None, finish)
 
-    def poll(self):
-        self.run(['sh', '-c', 'pactl get-sink-volume @DEFAULT_SINK@; pactl get-sink-mute @DEFAULT_SINK@'],
-                 self.got_volume)
-        return True
+    def set_sound(self, volume, muted, kind, output):
+        self.sound = (volume, muted, kind, output)
+        self.update()
 
-    def got_volume(self, out):
-        pct = next((int(w.rstrip('%')) for w in out.split() if w.endswith('%')), 0)
-        self.volume = (pct, 'Mute: yes' in out)
+    def set_alerts(self, lines):
+        self.alerts = lines
         self.update()
 
     def poll_bt(self):
@@ -119,17 +119,21 @@ class StatusBar:
         else:
             wifi = 'network-wireless-signal-' + ('excellent' if q >= 55 else 'good' if q >= 40
                                                  else 'ok' if q >= 25 else 'weak') + '-symbolic'
-        vol, muted = self.volume
-        sound = 'audio-volume-' + ('muted' if muted or vol == 0 else 'high' if vol >= 67
-                                   else 'medium' if vol >= 34 else 'low') + '-symbolic'
-        state = (wifi, self.bt, sound, self.battery())
+        vol, muted, kind, output = self.sound
+        # headphones and a display say where the sound goes; a speaker shows how loud it is
+        sound = ('audio-volume-muted' if muted or vol == 0
+                 else 'audio-headphones' if kind == 'headphones'
+                 else 'video-display' if kind == 'display' else 'audio-volume-high' if vol >= 67
+                 else 'audio-volume-medium' if vol >= 34 else 'audio-volume-low') + '-symbolic'
+        battery = self.battery()
+        tip = self.alerts + [f"{output or 'Volume'} {vol}%" + (' (muted)' if muted else '')]
+        if battery:
+            tip.append(f'battery {battery[0]}%' + (', charging' if battery[1] == 'Charging' else ''))
+        state = (bool(self.alerts), wifi, self.bt, sound, battery, tuple(tip))
         if state == self.last:
             return
         self.last = state
-        self.render(*state)
-        tip = [f'Volume {vol}%' + (' (muted)' if muted else '')]
-        if state[3]:
-            tip.append(f'battery {state[3][0]}%' + (', charging' if state[3][1] == 'Charging' else ''))
+        self.render(*state[:5])
         self.write('tooltip', ' · '.join(tip).encode())
 
     def svg(self, name):
@@ -138,14 +142,16 @@ class StatusBar:
             self.cache[name] = Rsvg.Handle.new_from_file(path) if path else None
         return self.cache[name]
 
-    def render(self, wifi, bt, sound, battery):
-        items = [wifi] + (['bluetooth-active-symbolic'] if bt else []) + [sound]
+    def render(self, alert, wifi, bt, sound, battery):
+        items = ((['dialog-warning-symbolic'] if alert else []) + [wifi]
+                 + (['bluetooth-active-symbolic'] if bt else []) + [sound])
         width = len(items) * ICON + (len(items) - 1) * GAP + (GAP + BW + 4 if battery else 0)
         surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, width, HEIGHT)
         cr = cairo.Context(surf)
         x = 0
         for name in items:
-            self.draw_icon(cr, name, x, (HEIGHT - ICON) / 2)
+            color = AMBER if name.startswith('dialog') else WHITE
+            self.draw_icon(cr, name, x, (HEIGHT - ICON) / 2, color)
             x += ICON + GAP
         if battery:
             self.draw_battery(cr, x, HEIGHT / 2, *battery)
@@ -153,7 +159,7 @@ class StatusBar:
         surf.write_to_png(tmp)
         os.replace(tmp, os.path.join(OUT, 'icons.png'))
 
-    def draw_icon(self, cr, name, x, y):
+    def draw_icon(self, cr, name, x, y, color):
         handle = self.svg(name)
         if not handle:
             return
@@ -163,7 +169,7 @@ class StatusBar:
         rect = Rsvg.Rectangle()
         rect.x, rect.y, rect.width, rect.height = 0, 0, ICON, ICON
         handle.render_document(mcr, rect)
-        cr.set_source_rgb(*WHITE)
+        cr.set_source_rgb(*color)
         cr.mask_surface(mask, x, y)
 
     def draw_battery(self, cr, x, cy, level, status):

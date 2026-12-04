@@ -34,6 +34,7 @@ SECTIONS = [
     ("Ctrl+Shift+S", "screenshot of an area to a file"),
     ("Super+Shift+S", "screenshot of an area to the clipboard"),
     ("Super+A", "AirPods: connect / disconnect"),
+    ("Super+O", "pick the sound output"),
     ("Super+/", "this cheat sheet"),
   ]),
   ("Touchpad gestures", [

@@ -1,0 +1,5 @@
+#!/bin/bash
+# osd "Text": a short glass label low in the middle of the screen (the quick settings daemon draws it)
+text=${1//\\/\\\\}
+exec gdbus call --session --dest dev.dotims.QuickSettings --object-path /dev/dotims/QuickSettings \
+  --method org.freedesktop.Application.ActivateAction osd "[<'${text//\'/\\\'}'>]" '{}' >/dev/null

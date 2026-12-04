@@ -1,0 +1,24 @@
+#!/bin/bash
+# Super+O: pick the sound output in the launcher. The mixer's per-app sinks are left out.
+mapfile -t rows < <(LC_ALL=C.UTF-8 pactl list sinks | awk '
+  function row() { if (name != "" && !app) print name "\t" desc }
+  /^Sink #/ { row(); name = ""; desc = ""; app = 0 }
+  /^\tName: / { name = substr($0, 8) }
+  /^\tDescription: / { desc = substr($0, 15) }
+  /^\t\tdesktop-look\.app = / { app = 1 }
+  END { row() }')
+[ ${#rows[@]} -gt 0 ] || exit 1
+current=$(pactl get-default-sink)
+for i in "${!rows[@]}"; do
+  [ "${rows[i]%%$'\t'*}" = "$current" ] && now=$i
+done
+# the quick settings daemon knows what each output is: headphones, a display or a speaker
+kinds="${XDG_RUNTIME_DIR:-/tmp}/status-icons/outputs"
+pick=$(for row in "${rows[@]}"; do
+    case $(awk -F'\t' -v name="${row%%$'\t'*}" '$2 == name { print $1; exit }' "$kinds" 2>/dev/null) in
+      headphones) icon=audio-headphones ;; display) icon=video-display ;; *) icon=audio-speakers ;;
+    esac
+    printf '%s\0icon\x1f%s\n' "${row#*$'\t'}" "$icon"
+  done | rofi -dmenu -i -no-custom -format i -theme-str 'entry { placeholder: "Sound output"; }' \
+    ${now:+-selected-row "$now" -a "$now"})
+[ -n "$pick" ] && pactl set-default-sink "${rows[pick]%%$'\t'*}"

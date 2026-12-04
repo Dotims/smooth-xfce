@@ -115,6 +115,7 @@ xfce4-keyboard-shortcuts|/commands/custom/KP_Delete|pkill -USR2 -x handy
 xfce4-keyboard-shortcuts|/commands/custom/KP_Separator|pkill -USR2 -x handy
 xfce4-keyboard-shortcuts|/commands/custom/Print|flameshot gui
 xfce4-keyboard-shortcuts|/commands/custom/Super_L|xfce4-popup-whiskermenu
+xfce4-keyboard-shortcuts|/commands/custom/<Super>o|@HOME@/.local/bin/sound-output
 xfce4-keyboard-shortcuts|/commands/custom/XF86AudioLowerVolume|@HOME@/.local/bin/volume down
 xfce4-keyboard-shortcuts|/commands/custom/XF86AudioMicMute|@HOME@/.local/bin/volume mic
 xfce4-keyboard-shortcuts|/commands/custom/XF86AudioMute|@HOME@/.local/bin/volume mute

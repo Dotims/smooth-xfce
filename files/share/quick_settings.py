@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 # Quick settings popup: Wi-Fi, Bluetooth, do not disturb and night light tiles, sliders for
 # volume (with the output picker and a per-app mixer), warmth and brightness. `quick-settings`
-# toggles it.
+# toggles it. As the one program of the panel that always runs, it also keeps the status button,
+# the on-screen display, the sound follower, the resource warnings and the panel guard.
 import json
 import os
 import re
 import time
 
 import gi
-from popup import Popup, label, run
+from osd import GLYPHS, Osd, volume_glyph
+from panel_heal import Guard
+from popup import Popup, label, run, sh
+from resources import Resources
+from sound import APP_SINK, APP_SINK_PART, Sound, pactl_blocks
 from status_bar import StatusBar
 from gi.repository import Gio, GLib, Gtk
 try:
@@ -26,8 +31,6 @@ HAS_WIFI = any(os.path.exists(f'/sys/class/net/{d}/wireless') for d in os.listdi
 # external monitors have no backlight, so a desktop gets no brightness slider
 HAS_BACKLIGHT = os.path.isdir('/sys/class/backlight') and bool(os.listdir('/sys/class/backlight'))
 APPS = {}
-# sink properties that turn a virtual sink into a mixer row: the app's binary, and what part of it
-APP_SINK, APP_SINK_PART = 'desktop-look.app', 'desktop-look.app-part'
 
 CSS = b"""
 .card { padding: 14px; min-width: 330px; }
@@ -82,39 +85,9 @@ scale slider {
 """
 
 
-def sh(args, done=None):
-    """Runs a command without blocking the popup; done(stdout) receives the output."""
-    try:
-        proc = Gio.Subprocess.new(args, Gio.SubprocessFlags.STDOUT_PIPE
-                                  | Gio.SubprocessFlags.STDERR_SILENCE)
-    except GLib.Error:
-        if done:
-            done('')
-        return
-
-    def finish(p, res):
-        try:
-            _, out, _ = p.communicate_utf8_finish(res)
-        except GLib.Error:
-            out = ''
-        if done:
-            done(out or '')
-    proc.communicate_utf8_async(None, None, finish)
-
-
 def nm_fields(line):
     # nmcli -t escapes ':' inside values as '\:'
     return [f.replace('\\:', ':') for f in re.split(r'(?<!\\):', line)]
-
-
-def pactl_blocks(out, head):
-    """Splits `pactl list` output into (index, fields, properties) per object."""
-    blocks = []
-    for chunk in re.split(rf'^{head} #', out, flags=re.M)[1:]:
-        index, _, body = chunk.partition('\n')
-        blocks.append((int(index), dict(re.findall(r'^\t(\w[\w ]*): (.*)$', body, re.M)),
-                       dict(re.findall(r'^\t\t([\w.-]+) = "(.*)"$', body, re.M))))
-    return blocks
 
 
 def desktop_entry(desktop_id):
@@ -304,6 +277,57 @@ class QuickSettings(Popup):
         self.mixer_poll = None
         self.night_cfg = {'temp': 4500, 'on': False}
         self.status = StatusBar()
+
+    def do_startup(self):
+        Popup.do_startup(self)
+        self.osd = Osd()
+        self.listed = None
+        self.sound = Sound(self.sound_changed, self.output_changed)
+        self.resources = Resources(self.status.set_alerts)
+        self.guard = Guard()
+        for name, kind, act in (('osd', 's', lambda text: self.osd.label(text.get_string())),
+                                ('volume', None, lambda _: self.show_volume()),
+                                ('mic', None, lambda _: self.show_mic())):
+            action = Gio.SimpleAction.new(name, GLib.VariantType.new(kind) if kind else None)
+            action.connect('activate', lambda _action, param, act=act: act(param))
+            self.add_action(action)
+        self.restore_night()
+        # a monitor that comes back has lost its color temperature
+        self.win.get_screen().connect(
+            'monitors-changed', lambda *_: GLib.timeout_add_seconds(2, self.restore_night))
+
+    def sound_changed(self):
+        s = self.sound
+        self.status.set_sound(s.volume, s.muted, s.kind, s.description)
+        if s.outputs != self.listed:
+            # `sound-output` takes each output's icon from here
+            self.listed = s.outputs
+            rows = ''.join(f'{kind}\t{name}\n' for name, kind in s.outputs)
+            self.status.write('outputs', rows.encode())
+
+    def output_changed(self):
+        # says where the sound went; the open popup shows that itself
+        if not self.win.get_visible():
+            self.osd.label(self.sound.description, GLYPHS[self.sound.kind])
+
+    def show_volume(self):
+        s, before = self.sound, self.sound.volume
+        s.read_level(lambda: self.osd.level(volume_glyph(s.kind, s.volume, s.muted), s.volume,
+                                            s.muted, before))
+
+    def show_mic(self):
+        self.sound.mic_muted(lambda off: self.osd.label(
+            'Microphone muted' if off else 'Microphone on', GLYPHS['mic-off' if off else 'mic'], off))
+
+    def restore_night(self):
+        # nothing else brings the warmth back after a login
+        try:
+            cfg = json.load(open(NIGHT_CFG))
+        except (OSError, ValueError):
+            return False
+        if cfg.get('on'):
+            sh(['redshift', '-P', '-O', str(cfg.get('temp', 4500))])
+        return False
 
     def launch(self, cmd):
         self.close()

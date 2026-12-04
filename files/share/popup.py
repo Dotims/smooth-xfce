@@ -5,7 +5,7 @@ import sys
 
 import gi
 gi.require_version('Gtk', '3.0'); gi.require_version('Gdk', '3.0')
-from gi.repository import Gdk, GLib, Gtk
+from gi.repository import Gdk, Gio, GLib, Gtk
 
 BASE_CSS = b"""
 window { background-color: transparent; }
@@ -167,6 +167,28 @@ def bottom_margin():
         return int(out.strip() or 0)
     except (OSError, ValueError, subprocess.SubprocessError):
         return 0
+
+
+def sh(args, done=None):
+    """Runs a command without blocking the main loop; done(stdout) receives the output."""
+    launcher = Gio.SubprocessLauncher.new(Gio.SubprocessFlags.STDOUT_PIPE
+                                          | Gio.SubprocessFlags.STDERR_SILENCE)
+    launcher.setenv('LC_ALL', 'C.UTF-8', True)  # the callers read English output
+    try:
+        proc = launcher.spawnv(args)
+    except GLib.Error:
+        if done:
+            done('')
+        return
+
+    def finish(p, res):
+        try:
+            _, out, _ = p.communicate_utf8_finish(res)
+        except GLib.Error:
+            out = ''
+        if done:
+            done(out or '')
+    proc.communicate_utf8_async(None, None, finish)
 
 
 def label(cls, text='', **props):

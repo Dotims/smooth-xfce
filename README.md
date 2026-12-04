@@ -61,6 +61,7 @@ screen, all in the Tokyo Night palette.
 | `Super+U` `I` `J` `K` | Window to a screen corner |
 | `Super+G` | Arrange every window in a grid |
 | `Super+V` | Clipboard history |
+| `Super+O` | Pick the sound output |
 | `Super+;` / `Super+C` | Emoji / calculator |
 | `Super+T` / `Ctrl+Shift+T` | Terminal / new tab in it |
 | `` Super+` `` | Drop-down terminal |

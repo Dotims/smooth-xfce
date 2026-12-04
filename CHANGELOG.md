@@ -4,6 +4,15 @@ Notable changes, newest first, by the date they landed on `main`.
 
 ## 2026-12-04
 
+- The status button and now playing come back by themselves when xfce4-panel drops them from its
+  config; `panel-heal` does one repair by hand.
+- The volume keys show a bar low on the screen, drawn by the quick settings daemon, in place of a
+  notification. Workspace names and "Copied" use the same label.
+- The status button shows headphones or a display when the sound goes there, and a warning mark
+  while memory, `/tmp` or a disk is about to run out; a notification names the biggest users.
+- The sound moves to a Bluetooth speaker or headphones when they connect and back when they leave.
+  `Super+O` picks the output in the launcher.
+- Quick settings restores the night light warmth at login.
 - Troubleshooting explains a status button that drops out of the panel and how to put it back
   ([troubleshooting](docs/troubleshooting.md#the-status-button-is-gone)).
 
