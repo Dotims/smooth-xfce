@@ -2,6 +2,11 @@
 
 Notable changes, newest first, by the date they landed on `main`.
 
+## 2026-12-04
+
+- Troubleshooting explains a status button that drops out of the panel and how to put it back
+  ([troubleshooting](docs/troubleshooting.md#the-status-button-is-gone)).
+
 ## 2026-12-02
 
 - mpv is the video and audio player, with the uosc controls in Tokyo Night colors, frame previews

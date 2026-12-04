@@ -64,6 +64,29 @@ always prints an image, a transparent placeholder until the first real one, beca
 once got text never switched to the image. It also never starts the daemon: the daemon would
 inherit genmon's pipes and genmon would wait forever.
 
+### The status button is gone
+
+No Wi-Fi, Bluetooth and volume icons by the clock, so no volume slider, output picker or Night
+Light either. The scripts and the quick settings daemon still run, but plugin 24 has dropped out of
+the panel's config. xfce4-panel deletes a plugin for good when its "Plugin unexpectedly left the
+panel" dialog gets any answer but Execute, and Remove in the plugin's right-click menu does the
+same. If `xfconf-query -c xfce4-panel -p /panels/panel-1/plugin-ids` has no 24, run
+`install.sh --panel` for the whole layout, or add only the button (the id order is panel-1 in
+`files/xfconf/xfce4-panel.xml`):
+
+```sh
+q() { xfconf-query -c xfce4-panel "$@"; }
+q -p /plugins/plugin-24 -n -t string -s genmon
+q -p /plugins/plugin-24/command -n -t string -s "$HOME/.local/bin/status-icons"
+q -p /plugins/plugin-24/update-period -n -t int -s 2000
+q -p /plugins/plugin-24/use-label -n -t bool -s false
+q -p /plugins/plugin-24/enable-single-row -n -t bool -s true
+q -p /plugins/plugin-24/font -n -t string -s "Inter SemiBold 9.5"
+q -p /panels/panel-1/plugin-ids -rR
+q -p /panels/panel-1/plugin-ids -n -a $(for i in 23 3 1 15 2 31 6 24 7 8 20; do printf -- '-t int -s %s ' $i; done)
+xfce4-panel -r
+```
+
 ### Tray icons look old-style or ignore the hidden list
 
 nm-applet and blueman started before the panel's StatusNotifier watcher fall back to legacy tray
