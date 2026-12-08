@@ -1,5 +1,6 @@
 # Draws the panel status button (a warning mark, Wi-Fi, Bluetooth, night light, sound, battery) as
-# one image for genmon. Runs inside the quick settings daemon; `status-icons` only prints the latest file.
+# one image for genmon. Runs inside the quick settings daemon; `status-icons` only prints the latest
+# file.
 import math
 import os
 
