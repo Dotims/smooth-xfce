@@ -328,6 +328,7 @@ class QuickSettings(Popup):
             return False
         if cfg.get('on'):
             sh(['redshift', '-P', '-O', str(cfg.get('temp', 4500))])
+        self.status.set_night(cfg.get('temp', 4500) if cfg.get('on') else None)
         return False
 
     def launch(self, cmd):
@@ -436,6 +437,7 @@ class QuickSettings(Popup):
             pass
         on, temp = self.night_cfg.get('on'), self.night_cfg.get('temp', 4500)
         self.night.set(bool(on), '\U000f0594', f'{temp} K' if on else 'Off')
+        self.status.set_night(temp if on else None)
         self.warmth.set(TEMP_MAX - temp)
         self.warmth.set_visible(bool(on))
 
@@ -501,6 +503,7 @@ class QuickSettings(Popup):
         self.save_night()
         sh(['redshift', '-P', '-O', str(self.night_cfg['temp'])])
         self.night.sub.set_text(f'{self.night_cfg["temp"]} K')
+        self.status.set_night(self.night_cfg['temp'])
 
     def save_night(self):
         with open(NIGHT_CFG, 'w') as f:

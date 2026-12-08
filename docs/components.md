@@ -68,7 +68,8 @@ Files: `bin/status-icons`, `share/status_bar.py`, `bin/quick-settings`, `share/q
 `bin/volume`, `bin/sound-output`.
 
 The status button is a single image: Wi-Fi (or a wired icon), Bluetooth while a device is
-connected, the sound, and a battery with the level drawn inside it. The sound icon says where the
+connected, a moon while the night light is on, the sound, and a battery with the level drawn
+inside it. The sound icon says where the
 sound goes: headphones, a display, or a speaker whose waves show the level. Muted wins over all
 three. A warning triangle joins them while memory, `/tmp` or a disk is about to run out. The icons
 are Adwaita's filled symbolic ones, which stay soft at 16 px, with Qogir as the fallback.

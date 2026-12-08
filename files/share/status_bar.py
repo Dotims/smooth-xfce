@@ -1,5 +1,5 @@
-# Draws the panel status button (a warning mark, Wi-Fi, Bluetooth, sound, battery) as one image for
-# genmon. Runs inside the quick settings daemon; `status-icons` only prints the latest file.
+# Draws the panel status button (a warning mark, Wi-Fi, Bluetooth, night light, sound, battery) as
+# one image for genmon. Runs inside the quick settings daemon; `status-icons` only prints the latest file.
 import math
 import os
 
@@ -59,6 +59,7 @@ class StatusBar:
         self.sound = (50, False, 'speaker', '')
         self.alerts = []
         self.bt = False
+        self.night = None  # the temperature while night light is on
         # the first image waits for the first sound reading; Wi-Fi and the battery have no events
         GLib.timeout_add_seconds(4, lambda: self.update() or True)
         GLib.timeout_add_seconds(6, self.poll_bt)
@@ -87,6 +88,10 @@ class StatusBar:
 
     def set_alerts(self, lines):
         self.alerts = lines
+        self.update()
+
+    def set_night(self, temp):
+        self.night = temp
         self.update()
 
     def poll_bt(self):
@@ -127,13 +132,15 @@ class StatusBar:
                  else 'audio-volume-medium' if vol >= 34 else 'audio-volume-low') + '-symbolic'
         battery = self.battery()
         tip = self.alerts + [f"{output or 'Volume'} {vol}%" + (' (muted)' if muted else '')]
+        if self.night:
+            tip.append(f'Night Light {self.night} K')
         if battery:
             tip.append(f'battery {battery[0]}%' + (', charging' if battery[1] == 'Charging' else ''))
-        state = (bool(self.alerts), wifi, self.bt, sound, battery, tuple(tip))
+        state = (bool(self.alerts), wifi, self.bt, bool(self.night), sound, battery, tuple(tip))
         if state == self.last:
             return
         self.last = state
-        self.render(*state[:5])
+        self.render(*state[:6])
         self.write('tooltip', ' · '.join(tip).encode())
 
     def svg(self, name):
@@ -142,9 +149,11 @@ class StatusBar:
             self.cache[name] = Rsvg.Handle.new_from_file(path) if path else None
         return self.cache[name]
 
-    def render(self, alert, wifi, bt, sound, battery):
+    def render(self, alert, wifi, bt, night, sound, battery):
+        # the moon says night light is on and that its switch lives behind this button
         items = ((['dialog-warning-symbolic'] if alert else []) + [wifi]
-                 + (['bluetooth-active-symbolic'] if bt else []) + [sound])
+                 + (['bluetooth-active-symbolic'] if bt else [])
+                 + (['night-light-symbolic'] if night else []) + [sound])
         width = len(items) * ICON + (len(items) - 1) * GAP + (GAP + BW + 4 if battery else 0)
         surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, width, HEIGHT)
         cr = cairo.Context(surf)

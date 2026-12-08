@@ -64,6 +64,14 @@ always prints an image, a transparent placeholder until the first real one, beca
 once got text never switched to the image. It also never starts the daemon: the daemon would
 inherit genmon's pipes and genmon would wait forever.
 
+### Night Light seems to be missing
+
+Its switch is the Night Light tile in quick settings, behind the status button, and nothing on the
+panel used to say so: the moon tray icon of the old night-shift app was removed as a duplicate, so
+the warmth looked like it had no control. The status button now carries a moon while the night
+light is on, and its tooltip gives the temperature. If the moon is there but the screen is cold,
+something reset the gamma; opening quick settings and moving the warmth slider applies it again.
+
 ### The status button is gone
 
 No Wi-Fi, Bluetooth and volume icons by the clock, so no volume slider, output picker or Night

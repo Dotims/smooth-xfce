@@ -2,6 +2,11 @@
 
 Notable changes, newest first, by the date they landed on `main`.
 
+## 2026-12-08
+
+- The status button shows a moon while the night light is on, so its switch is easy to find
+  ([components](docs/components.md#status-button-and-quick-settings)).
+
 ## 2026-12-04
 
 - The status button and now playing come back by themselves when xfce4-panel drops them from its
