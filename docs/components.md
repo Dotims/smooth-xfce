@@ -253,6 +253,9 @@ Files: `themes/themes.tar.gz` (Qogir-Dark-Night), `config/gtk-3.0/gtk.css`,
 - `Super+G` runs `grid-windows`, which lays out every visible window of the workspace in an even
   grid with 10 px gaps. `Super+U`, `I`, `J`, `K` tile a window to a corner and `Super+Left` and
   `Right` to a half.
+- Dragging a window to a screen edge does not tile or maximize it (`tile_on_move` is off). xfwm4
+  counts the edge two monitors share as a screen edge too, so a drag across it resized the window
+  on the way.
 - `Shift+Super+Left` and `Right` move the window to the monitor on that side (xfwm4's
   `move_window_to_monitor_*_key`). It keeps its place relative to the monitor, and a maximized or
   tiled window stays so on the new one. xfwm4 only takes a monitor whose edge meets this one's

@@ -2,6 +2,13 @@
 
 Notable changes, newest first, by the date they landed on `main`.
 
+## 2026-12-12
+
+- A window dragged from one monitor to the other is no longer tiled for a moment at the edge they
+  share, which left Ghostty cut off until the button was released. Dragging to a screen edge no
+  longer tiles; the keys do
+  ([troubleshooting](docs/troubleshooting.md#a-window-dragged-to-the-other-monitor-is-cut-off)).
+
 ## 2026-12-08
 
 - The status button shows a moon while the night light is on, so its switch is easy to find

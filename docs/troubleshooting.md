@@ -13,6 +13,15 @@ composition pipeline on every monitor: `files/system/30-nvidia.conf` for the nex
 live metamode install.sh sets. A dragged tab then follows in about 10 ms, at the cost of a few
 watts at idle. To undo it, remove the option from the X config and the metamode.
 
+### A window dragged to the other monitor is cut off
+
+xfwm4's tiling on move treats every monitor edge as a screen edge, the one two monitors share
+included. Within 10 px of it the dragged window is tiled to half a monitor, and restored a few
+pixels later. Ghostty (GTK 4, OpenGL) keeps drawing for the tiled size after that round trip, so
+part of the window is missing until the button is released. `tile_on_move` is off for that reason;
+the tiling keys still work. xfwm4 4.20 has no setting for the shared edge alone (`clientMoveTile`
+in `src/moveresize.c` checks the edges of the monitor under the pointer).
+
 ### Stacked shadow rings stay on screen after a shaped window shrinks
 
 picom 13 does not repaint a window's old shadow when only its XShape cut changes; the Openbar
