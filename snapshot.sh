@@ -54,7 +54,7 @@ tar -C /boot/grub/themes -czf "$F/system/grub-theme.tar.gz" tokyo-night-radek
 # xfconf values that make up the look (property list keeps it reviewable in git)
 dump() { xfconf-query -c "$1" -p "$2" 2>/dev/null; }
 {
-  for p in /general/theme /general/use_compositing /general/cycle_hidden /general/cycle_preview /general/cycle_draw_frame /general/title_font /general/margin_bottom /general/button_layout; do
+  for p in /general/theme /general/use_compositing /general/cycle_hidden /general/cycle_preview /general/cycle_draw_frame /general/title_font /general/margin_bottom /general/button_layout /general/tile_on_move; do
     echo "xfwm4|$p|$(dump xfwm4 $p)"; done
   for p in /Net/ThemeName /Net/IconThemeName /Gtk/CursorThemeName /Gtk/CursorThemeSize /Gtk/FontName /Gtk/MonospaceFontName /Xft/HintStyle /Xft/RGBA; do
     echo "xsettings|$p|$(dump xsettings $p)"; done
