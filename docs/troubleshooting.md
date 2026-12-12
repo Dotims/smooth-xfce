@@ -13,6 +13,23 @@ composition pipeline on every monitor: `files/system/30-nvidia.conf` for the nex
 live metamode install.sh sets. A dragged tab then follows in about 10 ms, at the cost of a few
 watts at idle. To undo it, remove the option from the X config and the metamode.
 
+### A busy terminal flashes its previous frame (NVIDIA)
+
+With `use-damage`, picom repaints only the part of the screen that changed. On the NVIDIA driver
+(620, composition pipeline on, monitors at 120 and 75 Hz) a change in a window then reached only
+every other frame: as soon as something else repainted, a tab title, the clock or a video, the
+screen alternated between the window before and after its last change until the window changed
+again. A terminal that streams text looked like it stuttered and flickered. About one in five
+visible changes of a busy Ghostty window went back like that, 35 to 90 times a minute, while the
+window's own picture never did; restarting picom changed nothing. install.sh sets
+`use-damage = false` on an NVIDIA desktop, picom repaints the whole screen on every change, and
+the same measurement counts none.
+
+To measure it, record one window twice at the same time with ffmpeg's `x11grab`: once with
+`-window_id`, which reads the window's own picture before the compositor, and once as the screen
+region it covers. A frame equal to the one two frames back, with a different one between them, is
+a step back; when only the screen recording has them, the compositor is at fault and not the app.
+
 ### A window dragged to the other monitor is cut off
 
 xfwm4's tiling on move treats every monitor edge as a screen edge, the one two monitors share

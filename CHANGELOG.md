@@ -4,6 +4,10 @@ Notable changes, newest first, by the date they landed on `main`.
 
 ## 2026-12-12
 
+- A busy terminal no longer flashes its previous frame on an NVIDIA desktop. picom repainted only
+  the changed part of the screen, and every other frame showed the window as it was before its
+  last change; install.sh turns `use-damage` off there
+  ([troubleshooting](docs/troubleshooting.md#a-busy-terminal-flashes-its-previous-frame-nvidia)).
 - Celluloid replaces mpv with uosc as the video player. The picture fills the whole window, the
   header and the timeline float over it, and the mpv options that mattered (subtitles, reopening
   where a file was closed, links, volume keys) moved to `~/.config/celluloid/`. install.sh makes it

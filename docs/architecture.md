@@ -56,7 +56,8 @@ Home paths are stored as `@HOME@` in `files/`; install.sh writes the real one ba
    user service and `paccache.timer`, which trims pacman's package cache every week to the last
    three versions of each package.
 7. Installs the LightDM greeter config and background (sudo) and renders the lock background.
-8. On an NVIDIA desktop installs `30-nvidia.conf` and switches the composition pipeline on at once.
+8. On an NVIDIA desktop installs `30-nvidia.conf`, switches the composition pipeline on at once
+   and turns picom's partial repaints off (`use-damage`).
 9. Removes xfwm4's own `Super+Tab` binding so the overview shortcut wins.
 10. With `--boot`: installs the GRUB theme and the Plymouth splash, then rebuilds the initramfs
     (after copying the current one to the fallback image) and the GRUB config.
@@ -81,6 +82,8 @@ Log out and back in once afterwards so every app picks up the fonts, cursor and 
 - The panel layout loses its `known-items`, `known-legacy-items` and `recent` arrays, which hold
   Wi-Fi names and recently used apps.
 - Your home path becomes `@HOME@`.
+- `use-damage` in `picom.conf` is written back as `true`; install.sh turns it off on an NVIDIA
+  desktop.
 - Read `git diff` before committing. A snapshot taken on another machine also captures what is
   different there (a second panel, its own Flameshot settings), which usually does not belong in
   the repository.
@@ -170,7 +173,7 @@ of `files/config/picom/picom.conf`, and [animations.md](animations.md) explains 
 install.sh treats a machine with a battery as a laptop. A laptop gets the touchegg gestures and
 `pinch-zoom`. A desktop gets no gestures; there `--panel` adds a smaller panel with the next
 calendar event, the menu, dock and clock on every extra monitor, and an NVIDIA card gets the
-composition pipeline.
+composition pipeline and whole-screen repaints in picom.
 
 Quick settings decides at runtime: an Ethernet tile when there is no Wi-Fi card, no brightness
 slider without a backlight, and the computer name and uptime instead of the battery.

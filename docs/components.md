@@ -244,7 +244,9 @@ Files: `themes/themes.tar.gz` (Qogir-Dark-Night), `config/gtk-3.0/gtk.css`,
 `config/skippy-xd/skippy-xd.rc`, `bin/skippy`, `bin/grid-windows`, `bin/ws`, `bin/osd`.
 
 - xfwm4 draws the Qogir-Dark-Night frame with minimize, maximize and close only. Its own compositor
-  is off; picom does the blur, shadows, corners and [animations](animations.md).
+  is off; picom does the blur, shadows, corners and [animations](animations.md). On an NVIDIA
+  desktop it repaints the whole screen on every change, because partial repaints
+  [flashed stale frames](troubleshooting.md#a-busy-terminal-flashes-its-previous-frame-nvidia).
 - `Alt+Tab` is xfwm4's switcher, restyled in gtk.css as icons on a navy glass card with the window
   title below. Previews are off: without xfwm4's compositor they were drawings of empty windows.
 - `Super+Tab` opens skippy-xd with every window at once. The `skippy` wrapper strips the screen
