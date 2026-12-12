@@ -127,6 +127,9 @@ while IFS='|' read -r ch p v; do
   case "$v" in true|false) t=bool;; ''|*[!0-9]*) t=string;; *) t=int;; esac
   xfconf-query -c "$ch" -p "$p" -n -t "$t" -s "$v"
 done < "$F/xfconf/settings.txt"
+# Thunar's list: Name 380, Size 80, Type 130, Date 110 px; sized to their content the columns outgrew the window
+W=50,50,110,50,50,87,50,50,380,50,50,80,50,130; P=/last-details-view-column-widths
+xfconf-query -c thunar -p $P -s $W 2>/dev/null || xfconf-query -c thunar -p $P -n -t string -s $W
 for k in $(xfconf-query -c xfce4-desktop -l | grep last-image); do
   xfconf-query -c xfce4-desktop -p "$k" -s "$HOME/Pictures/Wallpapers/snowy-forest-night.jpg"; done
 
