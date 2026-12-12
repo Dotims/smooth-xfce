@@ -19,7 +19,7 @@ echo "==> packages"
 sudo pacman -S --needed --noconfirm picom rofi starship ghostty xsecurelock inter-font \
   ttf-jetbrains-mono-nerd papirus-icon-theme xfce4-docklike-plugin python-pillow xdotool \
   rofi-emoji rofi-calc playerctl wmctrl clipmenu xfce4-genmon-plugin xclip python-gobject python-cairo \
-  fastfetch btop redshift network-manager-applet python-icalendar python-recurring-ical-events mpv unzip \
+  fastfetch btop redshift network-manager-applet python-icalendar python-recurring-ical-events mpv celluloid \
   yt-dlp ristretto mousepad xfce4-screenshooter tesseract tesseract-data-eng xcolor \
   fzf zoxide eza bat fd man-db man-pages gvfs gvfs-mtp ffmpegthumbnailer pacman-contrib \
   ${LAPTOP:+touchegg brightnessctl}
@@ -78,18 +78,19 @@ grep -q 'desktop-look/shell.bash' "$HOME/.bashrc" 2>/dev/null || printf '\n%s\n%
   '# history search, folder jumps and listings from desktop-look' \
   '[ -f ~/.local/share/desktop-look/shell.bash ] && . ~/.local/share/desktop-look/shell.bash' >> "$HOME/.bashrc"
 
-echo "==> mpv: uosc controls, thumbfast previews, default for video and audio"
-UOSC=5.13.0 THUMBFAST=3b02f84d6f1fd2fd94110357e06b989883420a8c
-MP="$HOME/.config/mpv"
-if ! grep -qs "uosc_version = '$UOSC'" "$MP/scripts/uosc/main.lua"; then
-  Q=$(mktemp -d) && curl -fsSL -o "$Q/uosc.zip" "https://github.com/tomasklaen/uosc/releases/download/$UOSC/uosc.zip" && \
-    rm -rf "$MP/scripts/uosc" && unzip -qo "$Q/uosc.zip" -d "$MP" || echo "!! uosc download failed"; rm -rf "$Q"
-fi
-curl -fsSL -o "$MP/scripts/thumbfast.lua" --create-dirs \
-  "https://raw.githubusercontent.com/po5/thumbfast/$THUMBFAST/thumbfast.lua" || echo "!! thumbfast download failed"
-# every type mpv.desktop lists, webm included (Firefox claims it otherwise)
-grep '^MimeType=' /usr/share/applications/mpv.desktop | cut -d= -f2 | tr ';' '\n' | grep . | \
-  xargs -r xdg-mime default mpv.desktop
+echo "==> Celluloid: picture across the whole window, mpv options from ~/.config/celluloid, default for video"
+C=io.github.celluloid_player.Celluloid.desktop
+G="gsettings set io.github.celluloid-player.Celluloid"
+# the header and the timeline float over the picture, and the window drags by the picture
+for k in always-use-floating-controls always-autohide-cursor draggable-video-area-enable \
+  present-window-on-file-open last-folder-enable mpv-config-enable mpv-input-config-enable; do $G $k true; done
+$G mpv-config-file "file://$HOME/.config/celluloid/mpv.conf"
+$G mpv-input-config-file "file://$HOME/.config/celluloid/input.conf"
+# every video type Celluloid lists, webm included (Firefox claims it otherwise), plus the current
+# names of mkv and avi, which its list lacks; audio keeps its player
+[ -e "/usr/share/applications/$C" ] && { grep '^MimeType=' "/usr/share/applications/$C" | cut -d= -f2 | \
+  tr ';' '\n' | grep '^video/'; echo application/x-matroska video/matroska video/vnd.avi; } | \
+  xargs -r xdg-mime default "$C"
 
 echo "==> default apps: pictures in the image viewer, text in the editor, code in the code editor"
 A=/usr/share/applications
