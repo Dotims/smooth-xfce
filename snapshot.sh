@@ -9,6 +9,7 @@ rm -rf "$F" && mkdir -p "$F"/{config,themes,bin,xfconf,wallpapers,system,icons,l
 keep() { git -C "$HERE" checkout -q HEAD -- "files/$1"; }
 cp_rel() { mkdir -p "$F/config/$(dirname "$1")"; if [ -e "$HOME/.config/$1" ]; then cp -a "$HOME/.config/$1" "$F/config/$1"; else keep "config/$1"; fi; }
 cp_rel gtk-3.0/gtk.css
+cp_rel gtk-3.0/path-sep.svg
 cp_rel picom/picom.conf
 cp_rel autostart/picom.desktop
 cp_rel rofi/config.rasi
@@ -59,7 +60,7 @@ dump() { xfconf-query -c "$1" -p "$2" 2>/dev/null; }
   for p in $(xfconf-query -c xfce4-terminal -l); do echo "xfce4-terminal|$p|$(dump xfce4-terminal $p)"; done
   echo "xfce4-panel|/plugins/plugin-1/button-icon|$(dump xfce4-panel /plugins/plugin-1/button-icon)"
   for p in $(xfconf-query -c xfce4-panel -l | grep '^/plugins/plugin-8/'); do echo "xfce4-panel|$p|$(dump xfce4-panel $p)"; done
-  for p in /last-menubar-visible /last-details-view-zoom-level; do echo "thunar|$p|$(dump thunar $p)"; done
+  for p in /last-menubar-visible /last-details-view-zoom-level /last-side-pane; do echo "thunar|$p|$(dump thunar $p)"; done
   # plugged-in drives and media mount by themselves, without opening a window
   for p in /automount-drives/enabled /automount-media/enabled; do echo "thunar-volman|$p|$(dump thunar-volman $p)"; done
   echo "xfce4-notifyd|/theme|$(dump xfce4-notifyd /theme)"

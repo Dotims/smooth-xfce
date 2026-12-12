@@ -588,3 +588,83 @@ window.xfce4-panel {
 }
 .xfce-docklike-window .menu_item button:hover { color: #f7768e; background-color: rgba(247, 118, 142, 0.16); }
 .xfce-docklike-window .menu_item .preview { margin: 4px 0 2px; border-radius: 6px; }
+
+/* file dialogs (Open, Save) in every GTK 3 app: Thunar's colors, and the folder trail reads as a path */
+filechooser,
+filechooser treeview.view,
+filechooser scrolledwindow {
+  background-color: #1a1b26;
+  color: #c0caf5;
+}
+filechooser treeview.view { -GtkTreeView-vertical-separator: 7; }
+filechooser treeview.view:selected {
+  background-color: rgba(122, 162, 247, 0.24);
+  color: #ffffff;
+}
+filechooser treeview.view:hover { background-color: rgba(255, 255, 255, 0.04); }
+filechooser treeview.view header button {
+  background-color: #1a1b26;
+  background-image: none;
+  color: #737aa2;
+  border-style: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: none;
+}
+filechooser #pathbarbox {
+  background-color: #1a1b26;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 2px;
+}
+/* the trail sits in one field like Thunar's location entry, folders separated by slashes */
+filechooser #pathbarbox stack > box:first-child {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  padding: 2px 3px;
+}
+filechooser .path-bar button.slider-button { color: #565f89; padding: 3px 4px; }
+filechooser .path-bar button {
+  background-color: transparent;
+  background-image: none;
+  border-style: none;
+  box-shadow: none;
+  border-radius: 6px;
+  margin: 0;
+  padding: 3px 7px;
+  min-height: 22px;
+  color: #8389ad;
+}
+filechooser .path-bar button:hover { background-color: rgba(255, 255, 255, 0.08); color: #c0caf5; }
+filechooser .path-bar button:checked { color: #ffffff; }
+filechooser .path-bar button:not(.slider-button) + button:not(.slider-button) {
+  background-image: url("path-sep.svg");
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 8px 16px;
+  padding-left: 15px;
+}
+filechooser entry {
+  background-color: rgba(255, 255, 255, 0.06);
+  background-image: none;
+  border-style: none;
+  border-radius: 8px;
+  box-shadow: none;
+  color: #c0caf5;
+  min-height: 30px;
+}
+filechooser entry:focus { box-shadow: inset 0 0 0 1px rgba(122, 162, 247, 0.6); }
+filechooser placessidebar,
+filechooser placessidebar list {
+  background-color: #16161e;
+  color: #a9b1d6;
+}
+filechooser placessidebar row {
+  border-radius: 8px;
+  margin: 1px 6px;
+  min-height: 30px;
+}
+filechooser placessidebar row:hover { background-color: rgba(255, 255, 255, 0.05); }
+filechooser placessidebar row:selected {
+  background-color: rgba(122, 162, 247, 0.20);
+  color: #ffffff;
+}
+filechooser paned > separator { background-color: rgba(255, 255, 255, 0.05); min-width: 1px; background-image: none; }
