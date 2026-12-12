@@ -133,7 +133,9 @@ sudo install -D -m 644 "$F/system/login-bg.png" /usr/share/backgrounds/radek/log
 sudo cp "$F/system/lightdm-gtk-greeter.conf" /etc/lightdm/lightdm-gtk-greeter.conf
 "$HOME/.local/bin/lock-bg-make" >/dev/null
 if [ -z "$LAPTOP" ] && [ -e /proc/driver/nvidia/version ]; then
-  echo "==> NVIDIA composition pipeline"
+  echo "==> NVIDIA: composition pipeline, picom repaints the whole screen"
+  # with this driver picom's partial repaints show a window's previous frame every other frame
+  sed -i 's/^use-damage = true;/use-damage = false;/' "$HOME/.config/picom/picom.conf"
   sudo install -D -m 644 "$F/system/30-nvidia.conf" /etc/X11/xorg.conf.d/30-nvidia.conf
   sudo rm -f /etc/X11/xorg.conf.d/30-nvidia-hotplug.conf
   # the X config applies from the next login, the metamode switches it on right away

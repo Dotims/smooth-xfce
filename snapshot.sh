@@ -81,6 +81,8 @@ p = sys.argv[1]; s = open(p).read()
 s = re.sub(r'\n\s*<property name="(known-items|known-legacy-items|recent)" type="array">.*?</property>', '', s, flags=re.S)
 open(p, 'w').write(s)
 PY
+# install.sh turns picom's partial repaints off on an NVIDIA desktop; the repository keeps them on
+sed -i 's/^use-damage = false;/use-damage = true;/' "$F/config/picom/picom.conf"
 # home paths become @HOME@; install.sh puts the real one back
 grep -rIl "$HOME" "$F" | xargs -r sed -i "s|$HOME|@HOME@|g"
 echo "snapshot ok: $F"
