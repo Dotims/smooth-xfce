@@ -49,7 +49,9 @@ Home paths are stored as `@HOME@` in `files/`; install.sh writes the real one ba
    `~/.local/share/icons` or `/usr/share/icons`) and adds Starship and a line that sources
    `shell.bash` to `~/.bashrc`. Sets Celluloid's window options with gsettings and makes it the
    default app for video, Ristretto for pictures, Mousepad for text and an installed code editor
-   for source files.
+   for source files. Makes file dialogs open in the current folder with folders first, writes the
+   side pane shortcuts when there are none and restarts xdg-desktop-portal-gtk so Chrome's dialog
+   gets the new style.
 5. Applies `files/xfconf/settings.txt`, creating missing properties with a guessed type, and sets
    the wallpaper on every monitor and workspace.
 6. Sets three workspaces (Work, Study, Personal) and enables touchegg on a laptop, the clipmenud

@@ -217,6 +217,24 @@ Celluloid keeps the volume itself and restores the last one at every start, over
 Ghostty only honors the folder as `--working-directory`. The exo helper runs `ghostty-here`, which
 passes it.
 
+### A file dialog keeps the old look
+
+An app reads `~/.config/gtk-3.0/gtk.css` once, when it starts, so a running one keeps the style it
+started with. Chrome does not draw its dialog itself: it asks xdg-desktop-portal-gtk, and that
+service is what has to start again. Chrome can stay open:
+
+```sh
+systemctl --user restart xdg-desktop-portal-gtk.service
+```
+
+Apps built on GTK 4 (Celluloid) and on Qt draw their own dialogs and do not read this file.
+
+### A file dialog opens on Recent, without a path
+
+`gsettings get org.gtk.Settings.FileChooser startup-mode` should say `cwd`; install.sh sets it.
+With `recent` a dialog starts on the list of recent files, where no folder is open, so there is no
+path to show until one is picked in the side pane.
+
 ### Thunar has no Trash or misses a USB drive
 
 The trash, drives and phones come from gvfs, and an app loads gvfs when it starts. A Thunar that

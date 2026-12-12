@@ -4,6 +4,10 @@ Notable changes, newest first, by the date they landed on `main`.
 
 ## 2026-12-12
 
+- Open and Save dialogs are easier to find your way in. They wear Thunar's colors, the folder
+  buttons read as a path with slashes, a dialog opens in the current folder instead of the Recent
+  list, folders come first, and the side pane holds shortcuts shared with Thunar, whose own side
+  pane is back on ([components](docs/components.md#files-icons-and-fonts)).
 - A busy terminal no longer flashes its previous frame on an NVIDIA desktop. picom repainted only
   the changed part of the screen, and every other frame showed the window as it was before its
   last change; install.sh turns `use-damage` off there

@@ -298,11 +298,22 @@ that file stays yours:
 
 ## Files, icons and fonts
 
-Files: `config/gtk-3.0/gtk.css`, `bin/make-icon-overlay`, `config/fontconfig/fonts.conf`,
-`themes/cursor-index.theme`.
+Files: `config/gtk-3.0/gtk.css`, `config/gtk-3.0/path-sep.svg`, `bin/make-icon-overlay`,
+`config/fontconfig/fonts.conf`, `themes/cursor-index.theme`.
 
 - Thunar is restyled in gtk.css with the terminal colors. Its menubar is hidden and the menu sits
-  in the toolbar.
+  in the toolbar. The side pane is on (`last-side-pane` in `settings.txt`); Ctrl+B hides it.
+- The Open and Save dialogs of GTK 3 apps wear the same colors. That covers Chrome, which has
+  xdg-desktop-portal-gtk draw its dialog. The row of folder buttons above the list reads as a
+  path: one field, the folders separated by slashes (`path-sep.svg`), the current one in white,
+  each still a button. GTK has no setting that shows the path as text all the time; Ctrl+L, or
+  typing `/` or `~`, opens a text field with completion.
+- install.sh makes a dialog open in the current folder with folders first (`startup-mode` and
+  `sort-directories-first` in `org.gtk.Settings.FileChooser`, and the same for GTK 4). By default
+  it opens on the Recent list, which shows no location at all.
+- The dialogs and Thunar share the shortcuts in their side panes: both read
+  `~/.config/gtk-3.0/bookmarks`. When that file is missing or empty, install.sh writes Downloads,
+  Documents, Pictures and Videos into it. Dragging a folder into either pane adds one.
 - Icons: WhiteSur-Night, an overlay over WhiteSur-dark made by `make-icon-overlay`. WhiteSur-dark
   draws folders as white outlines below 32 px, so the overlay links its colored scalable folders in
   at 16 to 24 px (list views, sidebars) and inherits everything else. The overlay lives in

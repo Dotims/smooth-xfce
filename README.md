@@ -59,6 +59,7 @@ screen, all in the Tokyo Night palette.
   the other monitor. Pictures open in an image viewer, text in an editor and code in the code
   editor, where each used to land in whichever browser claimed the format. Thunar shows the Trash,
   USB drives and phones, mounts a drive when it is plugged in and draws thumbnails for videos.
+  Open and Save dialogs match it, show the folder as a path and share its shortcuts.
 - **Login and boot**: LightDM greeter, GRUB theme and Plymouth splash.
 
 ## Shortcuts
