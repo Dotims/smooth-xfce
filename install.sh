@@ -109,6 +109,17 @@ for c in com.microsoft.VSCode code code-oss codium; do
   break
 done
 
+echo "==> file dialogs: the current folder instead of Recent, folders first, shortcuts in the side pane"
+for s in org.gtk.Settings.FileChooser org.gtk.gtk4.Settings.FileChooser; do
+  gsettings set $s startup-mode cwd; gsettings set $s sort-directories-first true; done
+# the dialogs and Thunar read the same list; one the user already keeps is left alone
+B="$HOME/.config/gtk-3.0/bookmarks"
+[ -s "$B" ] || for d in DOWNLOAD DOCUMENTS PICTURES VIDEOS; do
+  p=$(xdg-user-dir $d 2>/dev/null); p=${p%/}; [ -d "$p" ] && [ "$p" != "$HOME" ] && \
+    python3 -c 'import pathlib, sys; print(pathlib.Path(sys.argv[1]).as_uri())' "$p"; done > "$B"
+# Chrome's dialog is drawn by this service, which reads gtk.css only when it starts
+systemctl --user try-restart xdg-desktop-portal-gtk.service 2>/dev/null
+
 echo "==> xfconf"
 while IFS='|' read -r ch p v; do
   [ -z "$ch" ] && continue
