@@ -235,6 +235,14 @@ Apps built on GTK 4 (Celluloid) and on Qt draw their own dialogs and do not read
 With `recent` a dialog starts on the list of recent files, where no folder is open, so there is no
 path to show until one is picked in the side pane.
 
+### Thunar's list scrolls sideways or a column is far too wide
+
+Thunar saves a column's width every time it changes. Drag the column's edge in the header back, or
+run the two `last-details-view` lines of install.sh again; in Thunar they are View, Configure
+Columns, with "Automatically expand columns as needed" off. A window that was open before the
+change keeps its old widths until it is closed, and the columns add up to 700 px, so with the side
+pane a window narrower than about 860 px still scrolls.
+
 ### Thunar has no Trash or misses a USB drive
 
 The trash, drives and phones come from gvfs, and an app loads gvfs when it starts. A Thunar that

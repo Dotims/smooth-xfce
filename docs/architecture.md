@@ -52,8 +52,8 @@ Home paths are stored as `@HOME@` in `files/`; install.sh writes the real one ba
    for source files. Makes file dialogs open in the current folder with folders first, writes the
    side pane shortcuts when there are none and restarts xdg-desktop-portal-gtk so Chrome's dialog
    gets the new style.
-5. Applies `files/xfconf/settings.txt`, creating missing properties with a guessed type, and sets
-   the wallpaper on every monitor and workspace.
+5. Applies `files/xfconf/settings.txt`, creating missing properties with a guessed type, sets the
+   column widths of Thunar's list and the wallpaper on every monitor and workspace.
 6. Sets three workspaces (Work, Study, Personal) and enables touchegg on a laptop, the clipmenud
    user service and `paccache.timer`, which trims pacman's package cache every week to the last
    three versions of each package.

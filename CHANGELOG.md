@@ -4,6 +4,9 @@ Notable changes, newest first, by the date they landed on `main`.
 
 ## 2026-12-12
 
+- Thunar's list no longer scrolls sideways. Its columns keep set widths instead of growing to the
+  widest name and file type ever shown
+  ([troubleshooting](docs/troubleshooting.md#thunars-list-scrolls-sideways-or-a-column-is-far-too-wide)).
 - Open and Save dialogs are easier to find your way in. They wear Thunar's colors, the folder
   buttons read as a path with slashes, a dialog opens in the current folder instead of the Recent
   list, folders come first, and the side pane holds shortcuts shared with Thunar, whose own side

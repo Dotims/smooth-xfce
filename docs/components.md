@@ -303,6 +303,11 @@ Files: `config/gtk-3.0/gtk.css`, `config/gtk-3.0/path-sep.svg`, `bin/make-icon-o
 
 - Thunar is restyled in gtk.css with the terminal colors. Its menubar is hidden and the menu sits
   in the toolbar. The side pane is on (`last-side-pane` in `settings.txt`); Ctrl+B hides it.
+- Thunar's list keeps set column widths (`last-details-view-fixed-columns`): Name 380 px, Size 80,
+  Type 130, Date Modified 110, written by install.sh. The last column takes the space that is
+  left, and a name or type that does not fit is cut short. Sized to their content, which is
+  Thunar's default, the columns only ever grew: one long file type made Type hundreds of pixels
+  wide, the width was saved, and the list scrolled sideways in every folder after that.
 - The Open and Save dialogs of GTK 3 apps wear the same colors. That covers Chrome, which has
   xdg-desktop-portal-gtk draw its dialog. The row of folder buttons above the list reads as a
   path: one field, the folders separated by slashes (`path-sep.svg`), the current one in white,
