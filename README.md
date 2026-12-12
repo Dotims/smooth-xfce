@@ -50,12 +50,11 @@ screen, all in the Tokyo Night palette.
   and open in the current folder. A Starship prompt, fastfetch and btop use the same colors, and the
   drop-down terminal stays xfce4-terminal. `Ctrl+R` searches 100 000 commands of history as you
   type, `z` jumps to a folder you use often and `ll` lists with icons and git state.
-- **Video player**: mpv opens every video and audio file, with the [uosc](https://github.com/tomasklaen/uosc)
-  controls in Tokyo Night colors and frame previews over the timeline from
-  [thumbfast](https://github.com/po5/thumbfast). The mouse wheel, the arrow keys or the slider on the
-  right change the volume (up to 150%), and a file opens where it was closed. Frames follow the
-  monitor's refresh, so a film runs evenly on a 120 Hz screen, Polish and English subtitles next to
-  the file load by themselves and links play through yt-dlp.
+- **Video player**: [Celluloid](https://github.com/celluloid-player/celluloid) opens every video
+  file. The picture fills the whole window, and the header and the timeline float over it only
+  while the pointer moves. It plays through mpv: the mouse wheel and the arrow keys change the
+  volume (up to 150%), a file opens where it was closed, Polish and English subtitles next to the
+  file load by themselves and links play through yt-dlp.
 - **Tools**: copy the text out of any piece of the screen, pick a colour from it, send a window to
   the other monitor. Pictures open in an image viewer, text in an editor and code in the code
   editor, where each used to land in whichever browser claimed the format. Thunar shows the Trash,

@@ -18,7 +18,7 @@ The other pages:
 | --- | --- | --- |
 | `install.sh` | applies everything, see [below](#installsh) | |
 | `snapshot.sh` | copies the running desktop back into `files/`, see [below](#snapshotsh) | |
-| `files/config/` | picom, rofi, Ghostty, GTK CSS, skippy-xd, touchegg, fontconfig, Starship, fastfetch, btop, Flameshot, mpv, autostart entries | `~/.config/` |
+| `files/config/` | picom, rofi, Ghostty, GTK CSS, skippy-xd, touchegg, fontconfig, Starship, fastfetch, btop, Flameshot, Celluloid, autostart entries | `~/.config/` |
 | `files/bin/` | the commands that the panel, shortcuts and autostart entries run | `~/.local/bin/` |
 | `files/share/` | the Python programs (popups, lock screen, status button, cover art, cheat sheet, OSD), `pinch-zoom.c`, the Ghostty helper | `~/.local/share/desktop-look/` |
 | `files/libexec/xsecurelock/` | the lock screen's saver and auth modules | `~/.local/libexec/xsecurelock/` |
@@ -47,9 +47,9 @@ Home paths are stored as `@HOME@` in `files/`; install.sh writes the real one ba
    hides other autostart entries that start picom, clones the Qogir and WhiteSur icon themes from
    GitHub when they are missing, builds the WhiteSur-Night overlay (over WhiteSur-dark in
    `~/.local/share/icons` or `/usr/share/icons`) and adds Starship and a line that sources
-   `shell.bash` to `~/.bashrc`. Downloads the pinned uosc release and thumbfast script into
-   `~/.config/mpv/` and makes mpv the default app for video and audio, Ristretto for pictures,
-   Mousepad for text and an installed code editor for source files.
+   `shell.bash` to `~/.bashrc`. Sets Celluloid's window options with gsettings and makes it the
+   default app for video, Ristretto for pictures, Mousepad for text and an installed code editor
+   for source files.
 5. Applies `files/xfconf/settings.txt`, creating missing properties with a guessed type, and sets
    the wallpaper on every monitor and workspace.
 6. Sets three workspaces (Work, Study, Personal) and enables touchegg on a laptop, the clipmenud
@@ -163,7 +163,7 @@ of `files/config/picom/picom.conf`, and [animations.md](animations.md) explains 
 | `$XDG_RUNTIME_DIR/next-event/` | calendar daemon | the next event as a genmon answer, and the coloured bars it shows (600) |
 | `~/.config/night-shift.json` | quick settings | night light on or off, and its temperature |
 | `~/.config/desktop-look/no-panel-heal`, `no-bluetooth-follow` | you | empty files that switch off the panel guard and the following of Bluetooth outputs |
-| `~/.local/state/mpv/watch_later/` | mpv | where each closed file stopped, so it reopens there |
+| `~/.config/celluloid/watch_later/` | Celluloid | where each closed file stopped, so it reopens there |
 
 ## Laptop or desktop
 

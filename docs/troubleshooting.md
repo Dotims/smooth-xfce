@@ -181,13 +181,19 @@ Add one with its `tesseract-data-<code>` package, for example `tesseract-data-po
 wider than the text; letters cut by the edge of the region are lost. Symbols that a font joins
 into one sign, like the arrow of `=>` in a programming font, come out wrong.
 
-### A film stutters or the sound drifts
+### A film stutters
 
-Open the stats with `i` while it plays. "Display FPS" should be the monitor's rate, and "Mistimed"
-and "Dropped" should stay near 0. If they climb, the timing by the monitor's refresh does not suit
-this setup: comment out `video-sync`, `interpolation` and `tscale` in `~/.config/mpv/mpv.conf`. On
-two monitors with different rates the film is smoothest on the one whose rate is a multiple of the
-film's.
+Open the stats with `i` while it plays. The Video line should end in `HW:` and the name of a
+hardware decoder (`nvdec-copy` on NVIDIA); without it the processor decodes, and a 4K or AV1 file
+may be more than it keeps up with. "Dropped Frames" counts what the decoder and the output
+skipped. mpv does not learn the monitor's refresh rate inside Celluloid (the stats list none under
+Display), so `video-sync=display-resample`, which the earlier mpv setup used, has nothing to time
+the frames by and is not set.
+
+### A `volume` line in Celluloid's mpv.conf does nothing
+
+Celluloid keeps the volume itself and restores the last one at every start, over whatever
+`mpv.conf` says. `volume-max` does apply: the keys go up to 150%.
 
 ### Thunar's "Open Terminal Here" opens Ghostty in the home folder
 

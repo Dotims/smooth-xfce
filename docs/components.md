@@ -313,8 +313,8 @@ Files: `config/gtk-3.0/gtk.css`, `bin/make-icon-overlay`, `config/fontconfig/fon
   desktop file lists; before, each format went to whichever browser had claimed it), plain text,
   Markdown, JSON, YAML, TOML, XML and logs in Mousepad, and source files in VS Code, Code OSS or
   VSCodium when one is installed. A `.ts` file counts as a Qt translation and a `.tsx` file as a
-  Tiled tileset in the MIME database, so those two types go to the code editor as well. Video and
-  audio belong to [mpv](#video-player).
+  Tiled tileset in the MIME database, so those two types go to the code editor as well. Video
+  belongs to [Celluloid](#video-player).
 - Thunar shows the Trash, USB drives and phones in its side pane: gvfs gives GTK apps the trash
   and removable drives, gvfs-mtp phones over MTP. thunar-volman mounts a drive when it is plugged
   in and a disc when it is inserted, without opening a window (`automount-drives` and
@@ -375,38 +375,38 @@ tools, so their selection overlays show the screen exactly as it is.
 
 ## Video player
 
-mpv with the uosc interface instead of its stock controller (`config/mpv/`).
+[Celluloid](https://github.com/celluloid-player/celluloid), a GTK 4 window around the mpv engine
+(`config/celluloid/`). The window and its buttons are Celluloid's, the playback is mpv's.
 
-- `mpv.conf`: no window frame (uosc draws a top bar with the title and window buttons), Inter for
-  on-screen text, hardware decoding, volume up to 150%, `save-position-on-quit` so a file reopens
-  where it was closed. The bars hide with the cursor after 1.5 s.
-- Smooth motion: `video-sync=display-resample` times the frames by the monitor's refresh and
-  resamples the sound to match, where the default follows the sound card's clock and shows a frame
-  one refresh too long or too short now and then. A 24 fps film on a 120 Hz monitor then stays
-  on for exactly five refreshes a frame. `interpolation` with `tscale=oversample` blends the
-  frames only where the rate does not divide, such as 25 fps on 120 Hz. `deband` evens out the
-  stripes of low-bitrate video. In the stats (`i`), "Mistimed" and "Dropped" should stay near 0;
-  if they climb, comment these lines out.
+- The picture fills the whole window. The header (open, menu, fullscreen, window buttons) and the
+  timeline with its chapter marks float over it and show only while the pointer moves; the pointer
+  hides with them. The window opens at the size of the video, three quarters of the screen at
+  most, drags by the picture, and a double click switches fullscreen. install.sh sets this with
+  gsettings in `io.github.celluloid-player.Celluloid`:
+  `always-use-floating-controls`, `always-autohide-cursor`, `draggable-video-area-enable`,
+  `present-window-on-file-open` and `last-folder-enable`.
+- `mpv.conf`: hardware decoding, `deband` against the stripes of low-bitrate video, volume up to
+  150% by the keys, `save-position-on-quit` so a file reopens where it was closed, and short text
+  in a corner for volume and seeking instead of mpv's bar. The same gsettings point Celluloid at
+  this file and at `input.conf` (`mpv-config-file`, `mpv-input-config-file`); its Preferences show
+  both under Config Files.
 - Subtitles: Polish, then English (`slang`). A file next to the video loads when its name starts
   like the video's, also from a `subs`, `sub`, `subtitles` or `napisy` folder. A file that is not
   UTF-8 is read as Windows-1250, the usual encoding of Polish subtitle files. Text subtitles are
   set in Inter with a dark outline; styled ones keep their own look.
-- Links: `mpv <address>` or a link dropped on the window plays through yt-dlp, up to 1080 lines
-  and without AV1, which older graphics cards decode on the processor. `Ctrl+V` (mpv's own
-  binding) adds the link or path in the clipboard to the playlist and plays it at once when
-  nothing else is playing.
-- `input.conf`: the wheel and `Up`/`Down` change the volume by 5 and flash uosc's volume slider,
-  `m` mutes, `Left`/`Right` seek 5 s, right click opens the uosc menu, `s`/`a` pick subtitles and
-  the audio track, `p` the playlist, `Tab` shows the whole interface. The wheel over the timeline
-  still seeks.
-- `script-opts/uosc.conf`: the Tokyo Night colors of the rest of the desktop, a bar timeline, the
-  volume slider on the right, the next file in the folder plays when one ends.
-- `script-opts/thumbfast.conf`: frame previews over the timeline for local files, 320x180 at most.
+- Links: Open Location (`Ctrl+L`) plays an address through yt-dlp, up to 1080 lines and without
+  AV1, which older graphics cards decode on the processor.
+- `input.conf`: the wheel and `Up`/`Down` change the volume by 5, `m` mutes, `Left`/`Right` seek
+  5 s, `Space` pauses, `f` switches fullscreen and `Esc` leaves it. A right click opens mpv's own
+  menu: playlist, tracks, chapters, and the video, audio and subtitle settings.
 
-uosc and thumbfast are not in this repository. install.sh downloads the pinned uosc release
-(`UOSC`) and thumbfast commit (`THUMBFAST`) into `~/.config/mpv/`, and makes `mpv.desktop` the
-default app for every type it lists, so `.webm` stops opening in Firefox. To move to a newer uosc,
-change `UOSC` and run install.sh again.
+install.sh makes Celluloid the default app for every video type its desktop file lists, so `.webm`
+stops opening in Firefox, and for the names `.mkv` and `.avi` carry in the current MIME database
+(`video/matroska`, `video/vnd.avi`). Audio files stay with the music player the machine already
+uses. mpv stays installed: Celluloid plays through its library and `lock-saver` runs it.
+
+Until 2026-12-12 this was mpv itself with the uosc interface. install.sh no longer writes to
+`~/.config/mpv/`; what an earlier run left there still shapes a bare `mpv` and can be deleted.
 
 ## Login and boot
 

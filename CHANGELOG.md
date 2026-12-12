@@ -4,6 +4,11 @@ Notable changes, newest first, by the date they landed on `main`.
 
 ## 2026-12-12
 
+- Celluloid replaces mpv with uosc as the video player. The picture fills the whole window, the
+  header and the timeline float over it, and the mpv options that mattered (subtitles, reopening
+  where a file was closed, links, volume keys) moved to `~/.config/celluloid/`. install.sh makes it
+  the default for video only, audio keeps the player the machine has, and `~/.config/mpv/` is no
+  longer written ([components](docs/components.md#video-player)).
 - A window dragged from one monitor to the other is no longer tiled for a moment at the edge they
   share, which left Ghostty cut off until the button was released. Dragging to a screen edge no
   longer tiles; the keys do
