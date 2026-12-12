@@ -86,8 +86,7 @@ for k in always-use-floating-controls always-autohide-cursor draggable-video-are
   present-window-on-file-open last-folder-enable mpv-config-enable mpv-input-config-enable; do $G $k true; done
 $G mpv-config-file "file://$HOME/.config/celluloid/mpv.conf"
 $G mpv-input-config-file "file://$HOME/.config/celluloid/input.conf"
-# every video type Celluloid lists, webm included (Firefox claims it otherwise), plus the current
-# names of mkv and avi, which its list lacks; audio keeps its player
+# Celluloid's video types plus the current names of mkv and avi; without this webm opens in Firefox
 [ -e "/usr/share/applications/$C" ] && { grep '^MimeType=' "/usr/share/applications/$C" | cut -d= -f2 | \
   tr ';' '\n' | grep '^video/'; echo application/x-matroska video/matroska video/vnd.avi; } | \
   xargs -r xdg-mime default "$C"
