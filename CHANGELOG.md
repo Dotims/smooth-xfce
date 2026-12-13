@@ -2,6 +2,12 @@
 
 Notable changes, newest first, by the date they landed on `main`.
 
+## 2026-12-13
+
+- Celluloid can change the playback speed. `]` and `[` step it by 0.25 between 0.25x and 4x,
+  `Backspace` returns to 1x, and the sound keeps its pitch
+  ([components](docs/components.md#video-player)).
+
 ## 2026-12-12
 
 - Thunar's list no longer scrolls sideways. Its columns keep set widths instead of growing to the

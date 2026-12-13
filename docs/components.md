@@ -417,6 +417,11 @@ tools, so their selection overlays show the screen exactly as it is.
 - `input.conf`: the wheel and `Up`/`Down` change the volume by 5, `m` mutes, `Left`/`Right` seek
   5 s, `Space` pauses, `f` switches fullscreen and `Esc` leaves it. A right click opens mpv's own
   menu: playlist, tracks, chapters, and the video, audio and subtitle settings.
+- `scripts/speed.lua`: `]` speeds playback up and `[` slows it down in steps of 0.25, between
+  0.25x and 4x, and `Backspace` returns to 1x. Each change shows "Speed 1.25×" for a moment, and
+  a speed off the grid (1.1, say) snaps to the next step. It is a script because Celluloid binds
+  `[` and `]` itself, changing the speed by 10%, and that wins over `input.conf`; the script's
+  forced key bindings win over Celluloid's. The pitch of the sound stays put at higher speeds.
 
 install.sh makes Celluloid the default app for every video type its desktop file lists, so `.webm`
 stops opening in Firefox, and for the names `.mkv` and `.avi` carry in the current MIME database

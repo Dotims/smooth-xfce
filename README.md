@@ -53,8 +53,9 @@ screen, all in the Tokyo Night palette.
 - **Video player**: [Celluloid](https://github.com/celluloid-player/celluloid) opens every video
   file. The picture fills the whole window, and the header and the timeline float over it only
   while the pointer moves. It plays through mpv: the mouse wheel and the arrow keys change the
-  volume (up to 150%), a file opens where it was closed, Polish and English subtitles next to the
-  file load by themselves and links play through yt-dlp.
+  volume (up to 150%), `]` and `[` change the speed in steps of 0.25, a file opens where it was
+  closed, Polish and English subtitles next to the file load by themselves and links play through
+  yt-dlp.
 - **Tools**: copy the text out of any piece of the screen, pick a colour from it, send a window to
   the other monitor. Pictures open in an image viewer, text in an editor and code in the code
   editor, where each used to land in whichever browser claimed the format. Thunar shows the Trash,
