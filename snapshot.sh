@@ -33,6 +33,7 @@ cp_rel ghostty/tabs.css
 cp_rel flameshot/flameshot.ini
 cp_rel celluloid/mpv.conf
 cp_rel celluloid/input.conf
+cp_rel celluloid/scripts/speed.lua
 
 tar -C "$HOME/.themes" -czf "$F/themes/themes.tar.gz" Qogir-Dark Qogir-Dark-Night Night-Glass
 cp -a "$HOME/.icons/default/index.theme" "$F/themes/cursor-index.theme"
