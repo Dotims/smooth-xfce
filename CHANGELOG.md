@@ -2,6 +2,15 @@
 
 Notable changes, newest first, by the date they landed on `main`.
 
+## 2026-12-16
+
+- The desktop's shortcuts and screenshot settings are the same on every machine: the numpad keys
+  for dictation, mute and deafen, Flameshot's thicker pen and saving to Downloads.
+- `snapshot.sh` no longer overwrites what belongs to another machine or changes files for nothing.
+  On a desktop it keeps the laptop's touchpad files, on a machine with two monitors it writes the
+  one-panel layout back, and the theme archives come out byte for byte the same when the themes
+  did not change ([architecture](docs/architecture.md#snapshotsh)).
+
 ## 2026-12-13
 
 - Celluloid can change the playback speed. `]` and `[` step it by 0.25 between 0.25x and 4x,

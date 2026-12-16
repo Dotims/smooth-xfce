@@ -90,9 +90,11 @@ xfce4-keyboard-shortcuts|/commands/custom/<Shift><Super>1|@HOME@/.local/bin/ws m
 xfce4-keyboard-shortcuts|/commands/custom/<Shift><Super>2|@HOME@/.local/bin/ws move 1
 xfce4-keyboard-shortcuts|/commands/custom/<Shift><Super>3|@HOME@/.local/bin/ws move 2
 xfce4-keyboard-shortcuts|/commands/custom/<Shift><Super>at|@HOME@/.local/bin/ws move 1
+xfce4-keyboard-shortcuts|/commands/custom/<Shift><Super>c|@HOME@/.local/bin/pick-color
 xfce4-keyboard-shortcuts|/commands/custom/<Shift><Super>exclam|@HOME@/.local/bin/ws move 0
 xfce4-keyboard-shortcuts|/commands/custom/<Shift><Super>numbersign|@HOME@/.local/bin/ws move 2
 xfce4-keyboard-shortcuts|/commands/custom/<Shift><Super>s|xfce4-screenshooter -r -c
+xfce4-keyboard-shortcuts|/commands/custom/<Shift><Super>t|@HOME@/.local/bin/screen-text
 xfce4-keyboard-shortcuts|/commands/custom/<Super>1|@HOME@/.local/bin/ws 0
 xfce4-keyboard-shortcuts|/commands/custom/<Super>2|@HOME@/.local/bin/ws 1
 xfce4-keyboard-shortcuts|/commands/custom/<Super>3|@HOME@/.local/bin/ws 2
@@ -105,6 +107,7 @@ xfce4-keyboard-shortcuts|/commands/custom/<Super>e|thunar
 xfce4-keyboard-shortcuts|/commands/custom/<Super>g|@HOME@/.local/bin/grid-windows
 xfce4-keyboard-shortcuts|/commands/custom/<Super>grave|xfce4-terminal --drop-down
 xfce4-keyboard-shortcuts|/commands/custom/<Super>l|xflock4
+xfce4-keyboard-shortcuts|/commands/custom/<Super>o|@HOME@/.local/bin/sound-output
 xfce4-keyboard-shortcuts|/commands/custom/<Super>p|xfce4-display-settings --minimal
 xfce4-keyboard-shortcuts|/commands/custom/<Super>r|xfce4-appfinder -c
 xfce4-keyboard-shortcuts|/commands/custom/<Super>r/startup-notify|true
@@ -115,16 +118,13 @@ xfce4-keyboard-shortcuts|/commands/custom/<Super>t|ghostty
 xfce4-keyboard-shortcuts|/commands/custom/<Super>v|@HOME@/.local/bin/clipboard-menu
 xfce4-keyboard-shortcuts|/commands/custom/F11|flameshot gui --region all
 xfce4-keyboard-shortcuts|/commands/custom/HomePage|exo-open --launch WebBrowser
-xfce4-keyboard-shortcuts|/commands/custom/KP_Decimal|pkill -USR2 -x handy
-xfce4-keyboard-shortcuts|/commands/custom/KP_Delete|pkill -USR2 -x handy
-xfce4-keyboard-shortcuts|/commands/custom/KP_Separator|pkill -USR2 -x handy
+xfce4-keyboard-shortcuts|/commands/custom/KP_Decimal|pkill -USR2 -x dicto
+xfce4-keyboard-shortcuts|/commands/custom/KP_Delete|pkill -USR2 -x dicto
+xfce4-keyboard-shortcuts|/commands/custom/KP_Multiply|vesktop --run-shortcut toggleDeafen
+xfce4-keyboard-shortcuts|/commands/custom/KP_Separator|pkill -USR2 -x dicto
+xfce4-keyboard-shortcuts|/commands/custom/KP_Subtract|vesktop --run-shortcut toggleMute
 xfce4-keyboard-shortcuts|/commands/custom/Print|flameshot gui
 xfce4-keyboard-shortcuts|/commands/custom/Super_L|xfce4-popup-whiskermenu
-xfce4-keyboard-shortcuts|/commands/custom/<Super>o|@HOME@/.local/bin/sound-output
-xfce4-keyboard-shortcuts|/commands/custom/<Shift><Super>t|@HOME@/.local/bin/screen-text
-xfce4-keyboard-shortcuts|/commands/custom/<Shift><Super>c|@HOME@/.local/bin/pick-color
-xfce4-keyboard-shortcuts|/xfwm4/custom/<Shift><Super>Left|move_window_to_monitor_left_key
-xfce4-keyboard-shortcuts|/xfwm4/custom/<Shift><Super>Right|move_window_to_monitor_right_key
 xfce4-keyboard-shortcuts|/commands/custom/XF86AudioLowerVolume|@HOME@/.local/bin/volume down
 xfce4-keyboard-shortcuts|/commands/custom/XF86AudioMicMute|@HOME@/.local/bin/volume mic
 xfce4-keyboard-shortcuts|/commands/custom/XF86AudioMute|@HOME@/.local/bin/volume mute
@@ -182,6 +182,8 @@ xfce4-keyboard-shortcuts|/xfwm4/custom/<Primary>F8|workspace_8_key
 xfce4-keyboard-shortcuts|/xfwm4/custom/<Primary>F9|workspace_9_key
 xfce4-keyboard-shortcuts|/xfwm4/custom/<Shift><Alt>Page_Down|lower_window_key
 xfce4-keyboard-shortcuts|/xfwm4/custom/<Shift><Alt>Page_Up|raise_window_key
+xfce4-keyboard-shortcuts|/xfwm4/custom/<Shift><Super>Left|move_window_to_monitor_left_key
+xfce4-keyboard-shortcuts|/xfwm4/custom/<Shift><Super>Right|move_window_to_monitor_right_key
 xfce4-keyboard-shortcuts|/xfwm4/custom/<Super>Down|hide_window_key
 xfce4-keyboard-shortcuts|/xfwm4/custom/<Super>KP_Down|tile_down_key
 xfce4-keyboard-shortcuts|/xfwm4/custom/<Super>KP_End|tile_down_left_key
