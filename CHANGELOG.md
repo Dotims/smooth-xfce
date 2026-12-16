@@ -10,6 +10,8 @@ Notable changes, newest first, by the date they landed on `main`.
   On a desktop it keeps the laptop's touchpad files, on a machine with two monitors it writes the
   one-panel layout back, and the theme archives come out byte for byte the same when the themes
   did not change ([architecture](docs/architecture.md#snapshotsh)).
+- With Dicto installed, Handy no longer starts at login, so only one app answers the dictation keys
+  ([components](docs/components.md#extras)).
 
 ## 2026-12-13
 

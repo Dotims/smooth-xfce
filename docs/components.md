@@ -441,6 +441,8 @@ Until 2026-12-12 this was mpv itself with the uosc interface. install.sh no long
 
 - `bin/handy-mono-tray` unpacks the Handy dictation AppImage with a white tray icon. install.sh
   replaces Handy's own autostart entry with one that runs `AppRun`, because Handy rewrites its
-  entry to a binary that crashes outside it.
+  entry to a binary that crashes outside it. When [Dicto](https://github.com/Dotims/dicto), the
+  fork of Handy, is in `~/Applications/Dicto.AppImage`, Handy gets no autostart entry at all:
+  the numpad dictation keys signal Dicto.
 - `Super+A` runs an `airpods` command from [PodPilot](https://github.com/Dotims/podpilot), which
   this repository does not install.

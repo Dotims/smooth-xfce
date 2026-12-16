@@ -197,7 +197,10 @@ command -v skippy-xd >/dev/null && ! pgrep -x skippy-xd >/dev/null && \
   setsid "$HOME/.local/bin/skippy" --start-daemon >/dev/null 2>&1 < /dev/null &
 if pgrep -x flameshot >/dev/null; then pkill -x flameshot; sleep 1; setsid flameshot >/dev/null 2>&1 < /dev/null & fi
 
-if [ -x "$HOME/Applications/Handy.AppImage" ]; then
+if [ -x "$HOME/Applications/Dicto.AppImage" ]; then
+  # Dicto, the fork of Handy, owns the dictation keys; a running Handy would answer them too
+  rm -f "$HOME/.config/autostart/handy-apprun.desktop" "$HOME/.config/autostart/Handy.desktop"
+elif [ -x "$HOME/Applications/Handy.AppImage" ]; then
   "$HOME/.local/bin/handy-mono-tray"
   d="$HOME/.local/share/applications/handy.desktop"
   [ -f "$d" ] && sed -i "s|^Exec=.*|Exec=$HOME/Applications/Handy-app/AppRun|" "$d"
