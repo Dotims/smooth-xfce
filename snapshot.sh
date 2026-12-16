@@ -17,9 +17,13 @@ cp_rel rofi/spotlight.rasi
 cp_rel starship.toml
 cp_rel fontconfig/fonts.conf
 cp_rel xfce4/panel/docklike-2.rc
+# the private machine-sync repository pins its own launchers
+sed -i 's/claude-browser;//' "$F/config/xfce4/panel/docklike-2.rc"
 cp_rel skippy-xd/skippy-xd.rc
-cp_rel touchegg/touchegg.conf
-cp_rel autostart/pinch-zoom.desktop
+# touchpad files belong to the laptop: a desktop keeps the committed copy even if it has a stale one
+LAPTOP=; ls /sys/class/power_supply/BAT* >/dev/null 2>&1 && LAPTOP=1
+for f in touchegg/touchegg.conf autostart/pinch-zoom.desktop; do
+  if [ -n "$LAPTOP" ]; then cp_rel "$f"; else mkdir -p "$F/config/$(dirname "$f")"; keep "config/$f"; fi; done
 cp_rel systemd/user/clipmenud.service.d/override.conf
 cp_rel autostart/skippy-xd.desktop
 cp_rel autostart/calendar-popup.desktop
@@ -35,7 +39,10 @@ cp_rel celluloid/mpv.conf
 cp_rel celluloid/input.conf
 cp_rel celluloid/scripts/speed.lua
 
-tar -C "$HOME/.themes" -czf "$F/themes/themes.tar.gz" Qogir-Dark Qogir-Dark-Night Night-Glass
+# same files, same bytes: names sorted, fixed owner and dates, no timestamp in the gzip header
+tgz() { local dir="$1" out="$2"; shift 2; tar -C "$dir" --sort=name --owner=0 --group=0 --numeric-owner \
+  --mtime=2026-01-01 -cf - "$@" | gzip -n -9 > "$out"; }
+tgz "$HOME/.themes" "$F/themes/themes.tar.gz" Qogir-Dark Qogir-Dark-Night Night-Glass
 cp -a "$HOME/.icons/default/index.theme" "$F/themes/cursor-index.theme"
 
 for b in lock-now lock-saver lock-bg-make handy-mono-tray ws grid-windows clipboard-menu rofi-power now-playing cheatsheet calendar-popup quick-settings status-icons volume after-tray skippy ghostty-here panel-spacer make-icon-overlay osd sound-output panel-heal screen-text pick-color next-event; do cp -a "$HOME/.local/bin/$b" "$F/bin/"; done
@@ -49,7 +56,7 @@ cp -a "$HOME/.local/libexec/xsecurelock" "$F/libexec/"
 cp -a /etc/lightdm/lightdm-gtk-greeter.conf "$F/system/"
 cp -a /usr/share/backgrounds/radek/login-bg.png "$F/system/"
 [ -f /etc/X11/xorg.conf.d/30-nvidia.conf ] && cp -a /etc/X11/xorg.conf.d/30-nvidia.conf "$F/system/"
-tar -C /boot/grub/themes -czf "$F/system/grub-theme.tar.gz" tokyo-night-radek
+tgz /boot/grub/themes "$F/system/grub-theme.tar.gz" tokyo-night-radek
 
 # xfconf values that make up the look (property list keeps it reviewable in git)
 dump() { xfconf-query -c "$1" -p "$2" 2>/dev/null; }
@@ -82,6 +89,46 @@ import re, sys
 p = sys.argv[1]; s = open(p).read()
 s = re.sub(r'\n\s*<property name="(known-items|known-legacy-items|recent)" type="array">.*?</property>', '', s, flags=re.S)
 open(p, 'w').write(s)
+PY
+# install.sh --panel adds a panel per extra monitor; the repository keeps the one-panel layout it starts from,
+# so on a machine with more monitors the extra panels are dropped and an unchanged layout stays as committed
+python3 - "$F/xfconf/xfce4-panel.xml" "$HERE" <<'PY'
+import os, subprocess, sys
+import xml.etree.ElementTree as ET
+path, repo = sys.argv[1], sys.argv[2]
+tree = ET.parse(path)
+panels = tree.getroot().find("property[@name='panels']")
+extra = [v for v in panels.findall('value') if v.get('value') != '1']
+if not extra:
+    sys.exit()
+for v in extra:
+    panels.remove(v)
+for p in list(panels.findall('property')):
+    if p.get('name', '').startswith('panel-') and p.get('name') != 'panel-1':
+        panels.remove(p)
+main = panels.find("property[@name='panel-1']")
+for p in main.findall("property[@name='output-name']"):
+    main.remove(p)
+keep = {v.get('value') for v in main.find("property[@name='plugin-ids']").findall('value')}
+plugins = tree.getroot().find("property[@name='plugins']")
+for p in list(plugins.findall('property')):
+    n = p.get('name', '')
+    if n.startswith('plugin-') and n.removeprefix('plugin-') not in keep:
+        plugins.remove(p)
+
+def canon(e):
+    kids = sorted((canon(c) for c in e if c.tag == 'property'), key=str)
+    return (e.tag, tuple(sorted(e.attrib.items())), tuple(canon(c) for c in e if c.tag == 'value'), tuple(kids))
+
+old = subprocess.run(['git', '-C', repo, 'show', 'HEAD:files/xfconf/xfce4-panel.xml'], capture_output=True, text=True).stdout
+# the committed copy has @HOME@ where this one still has the real home folder
+here = ET.fromstring(ET.tostring(tree.getroot(), encoding='unicode').replace(os.path.expanduser('~'), '@HOME@'))
+if old and canon(ET.fromstring(old.split('?>', 1)[1])) == canon(here):
+    open(path, 'w').write(old)
+else:
+    ET.indent(tree, '  ')
+    s = ET.tostring(tree.getroot(), encoding='unicode').replace(' />', '/>')
+    open(path, 'w').write('<?xml version="1.1" encoding="UTF-8"?>\n\n' + s + '\n')
 PY
 # install.sh turns picom's partial repaints off on an NVIDIA desktop; the repository keeps them on
 sed -i 's/^use-damage = false;/use-damage = true;/' "$F/config/picom/picom.conf"

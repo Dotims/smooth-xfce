@@ -78,7 +78,14 @@ Log out and back in once afterwards so every app picks up the fonts, cursor and 
 - It empties `files/` and copies every listed file again. A file missing from its lists disappears
   from the repository, so add new configs and scripts to the lists in the script.
 - A listed config this machine lacks (a laptop-only file on a desktop) keeps the copy from the last
-  commit.
+  commit. The touchpad files (`touchegg.conf`, the pinch-zoom autostart) always keep it on a
+  machine without a battery, so a stale copy on the desktop never replaces the laptop's.
+- On a machine with more than one monitor the panel layout is turned back into the one-panel
+  layout `install.sh --panel` starts from: the extra panels and their plugins are dropped and the
+  main panel loses its monitor name. If nothing else changed, the committed file stays as it is.
+- The theme archives are built the same way every time (sorted names, fixed owner and dates), so
+  an unchanged theme gives no binary diff.
+- The dock's pinned list loses `claude-browser`, which a private setup repository pins itself.
 - `files/xfconf/settings.txt` is written from the property list inside the script. A line added to
   the file by hand is dropped by the next snapshot unless the list has it too.
 - The panel layout loses its `known-items`, `known-legacy-items` and `recent` arrays, which hold
@@ -87,8 +94,8 @@ Log out and back in once afterwards so every app picks up the fonts, cursor and 
 - `use-damage` in `picom.conf` is written back as `true`; install.sh turns it off on an NVIDIA
   desktop.
 - Read `git diff` before committing. A snapshot taken on another machine also captures what is
-  different there (a second panel, its own Flameshot settings), which usually does not belong in
-  the repository.
+  different there (its own Flameshot settings, for example), which may not belong in the
+  repository.
 
 ## What runs in a session
 
